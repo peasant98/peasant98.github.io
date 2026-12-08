@@ -1,0 +1,599 @@
+{
+  "title": "Anisha & Matt",
+  "badge": "Birthday\nSpecial!",
+  "issue": "Issue #1 · December 2026",
+  "pages": [
+    {
+      "type": "cover",
+      "panels": [
+        {
+          "id": "E0590",
+          "kind": "photo",
+          "crop": [
+            0.342,
+            0.2629,
+            1.0,
+            0.9822
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 1: Where It Started",
+      "layout": "a",
+      "panels": [
+        {
+          "id": "A0367",
+          "kind": "photo",
+          "caption": "Nov 2023 · Half Moon Bay. Where it all began.",
+          "crop": [
+            0.0,
+            0.2737,
+            1.0,
+            0.8394
+          ]
+        },
+        {
+          "id": "E0634",
+          "kind": "photo",
+          "caption": "Golden-hour grins.",
+          "crop": [
+            0.0,
+            0.0882,
+            0.8058,
+            0.8088
+          ]
+        },
+        {
+          "id": "A0313",
+          "kind": "photo",
+          "caption": "Feb 2024 · Cliffside.",
+          "crop": [
+            -0.0,
+            0.2424,
+            1.0,
+            0.7455
+          ]
+        },
+        {
+          "id": "A0348",
+          "kind": "photo",
+          "caption": "Mar 2024 · Lick Observatory.",
+          "crop": [
+            0.0,
+            0.2311,
+            1.0,
+            0.6591
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 2: Spring & Summer 2024",
+      "layout": "e",
+      "panels": [
+        {
+          "id": "A0089",
+          "kind": "photo",
+          "caption": "Mar 2024 · Hilltop.",
+          "crop": [
+            0.0,
+            0.0928,
+            1.0,
+            0.6499
+          ]
+        },
+        {
+          "id": "E0600",
+          "kind": "photo",
+          "caption": "Jun 2024 · Sunshine.",
+          "crop": [
+            0.0,
+            0.0,
+            1.0,
+            0.9903
+          ]
+        },
+        {
+          "id": "A0405",
+          "kind": "photo",
+          "caption": "Hug level: maximum.",
+          "sfx": "SQUEEZE!",
+          "crop": [
+            0.0,
+            0.2286,
+            1.0,
+            0.4831
+          ]
+        },
+        {
+          "id": "E0843",
+          "kind": "video",
+          "t0": 2.0,
+          "len": 8.0,
+          "poster_t": 4.0,
+          "caption": "Jul 2024 · Play me!",
+          "crop": [
+            0.1686,
+            0.0,
+            0.9259,
+            1.0
+          ]
+        },
+        {
+          "id": "A0464",
+          "kind": "photo",
+          "caption": "Aug 2024 · Cheers!",
+          "crop": [
+            0.2338,
+            0.1039,
+            0.7893,
+            0.4134
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 3: Fall 2024",
+      "layout": "f",
+      "panels": [
+        {
+          "id": "A0138",
+          "kind": "photo",
+          "caption": "Festival fits. Mwah!",
+          "crop": [
+            0.0,
+            0.0781,
+            0.695,
+            0.9794
+          ]
+        },
+        {
+          "id": "A0071",
+          "kind": "photo",
+          "caption": "Sep 2024 · Garba!",
+          "crop": [
+            0.3394,
+            0.305,
+            0.697,
+            0.8605
+          ]
+        },
+        {
+          "id": "A0449",
+          "kind": "photo",
+          "caption": "Nov 2024 · Festive.",
+          "crop": [
+            0.2352,
+            0.2262,
+            0.7908,
+            0.5357
+          ]
+        },
+        {
+          "id": "E0686",
+          "kind": "photo",
+          "caption": "Sunshine, documented.",
+          "crop": [
+            0.0,
+            0.0,
+            0.9582,
+            0.9489
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 4: Holidays & Hello 2025",
+      "layout": "e",
+      "panels": [
+        {
+          "id": "A0288",
+          "kind": "photo",
+          "caption": "Dec 2024 · Cheers!",
+          "crop": [
+            0.147,
+            0.1696,
+            0.8753,
+            0.5753
+          ]
+        },
+        {
+          "id": "A0402",
+          "kind": "photo",
+          "caption": "Tree up, dressed up.",
+          "crop": [
+            0.2194,
+            0.1934,
+            0.7749,
+            0.5029
+          ]
+        },
+        {
+          "id": "A0116",
+          "kind": "photo",
+          "caption": "Jan 2025 · Chase Center. Game day!",
+          "crop": [
+            0.0,
+            0.2781,
+            1.0,
+            0.752
+          ]
+        },
+        {
+          "id": "E0610",
+          "kind": "photo",
+          "caption": "Feb 2025 · Cake!",
+          "crop": [
+            0.3616,
+            0.1174,
+            0.7823,
+            0.673
+          ]
+        },
+        {
+          "id": "A0284",
+          "kind": "photo",
+          "caption": "Pigeon Point.",
+          "crop": [
+            0.2306,
+            0.2861,
+            0.8275,
+            0.8773
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 5: Spring & Summer 2025",
+      "layout": "e",
+      "panels": [
+        {
+          "id": "A0418",
+          "kind": "photo",
+          "caption": "Mar 2025 · Ocean air.",
+          "crop": [
+            0.0033,
+            0.0,
+            0.7768,
+            0.766
+          ]
+        },
+        {
+          "id": "A0124",
+          "kind": "photo",
+          "caption": "Jun 2025 · Festival.",
+          "crop": [
+            0.2852,
+            0.2024,
+            0.8408,
+            0.5119
+          ]
+        },
+        {
+          "id": "A0270",
+          "kind": "photo",
+          "caption": "Holi! Color everywhere.",
+          "sfx": "SPLASH!",
+          "crop": [
+            0.0,
+            0.0544,
+            1.0,
+            0.5068
+          ]
+        },
+        {
+          "id": "A0210",
+          "kind": "photo",
+          "caption": "Jul 2025 · Stroll.",
+          "crop": [
+            0.1779,
+            0.2596,
+            0.7335,
+            0.5691
+          ]
+        },
+        {
+          "id": "A0415",
+          "kind": "photo",
+          "caption": "Summer selfie.",
+          "crop": [
+            0.0,
+            0.0844,
+            1.0,
+            0.6414
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 6: Lake Tahoe",
+      "layout": "d",
+      "panels": [
+        {
+          "id": "A0003",
+          "kind": "photo",
+          "caption": "Sep 2025 · Tahoe.",
+          "crop": [
+            0.191,
+            0.2826,
+            0.4529,
+            0.8655
+          ]
+        },
+        {
+          "id": "E0683",
+          "kind": "photo",
+          "caption": "Peak happiness.",
+          "crop": [
+            0.0,
+            0.3877,
+            1.0,
+            0.9222
+          ]
+        },
+        {
+          "id": "E0645",
+          "kind": "photo",
+          "caption": "Top of the world.",
+          "crop": [
+            0.0,
+            0.4645,
+            1.0,
+            0.999
+          ]
+        },
+        {
+          "id": "E0628",
+          "kind": "photo",
+          "caption": "Lake days are the best days.",
+          "crop": [
+            0.0,
+            0.2433,
+            1.0,
+            0.7556
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 7: Fall & Winter 2025",
+      "layout": "f",
+      "panels": [
+        {
+          "id": "A0298",
+          "kind": "photo",
+          "caption": "Nov 2025 · Dinner.",
+          "crop": [
+            0.2331,
+            0.0,
+            0.7349,
+            0.6509
+          ]
+        },
+        {
+          "id": "A0511",
+          "kind": "photo",
+          "caption": "Holiday glow.",
+          "crop": [
+            0.2749,
+            0.3346,
+            0.7033,
+            0.8902
+          ]
+        },
+        {
+          "id": "A0251",
+          "kind": "photo",
+          "caption": "Monterey.",
+          "crop": [
+            0.0,
+            0.038,
+            0.7228,
+            0.7538
+          ]
+        },
+        {
+          "id": "A0370",
+          "kind": "photo",
+          "caption": "Dec 2025 · Cozy.",
+          "crop": [
+            0.0,
+            0.1452,
+            1.0,
+            0.7023
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 8: 2026, Off We Go",
+      "layout": "e",
+      "panels": [
+        {
+          "id": "A0484",
+          "kind": "photo",
+          "caption": "Golden Gate Park.",
+          "crop": [
+            0.1651,
+            0.1404,
+            0.7207,
+            0.6906
+          ]
+        },
+        {
+          "id": "E0786",
+          "kind": "photo",
+          "caption": "Summer 2026 · Trip!",
+          "crop": [
+            0.2162,
+            0.3917,
+            0.7718,
+            0.7012
+          ]
+        },
+        {
+          "id": "E0587",
+          "kind": "photo",
+          "caption": "Tennis day in London.",
+          "crop": [
+            0.0,
+            0.4784,
+            1.0,
+            0.7449
+          ]
+        },
+        {
+          "id": "E0691",
+          "kind": "photo",
+          "caption": "Park Güell.",
+          "bubble": "WOW!",
+          "crop": [
+            0.0,
+            0.2135,
+            1.0,
+            0.7706
+          ]
+        },
+        {
+          "id": "A0095",
+          "kind": "photo",
+          "caption": "Barcelona nights.",
+          "crop": [
+            0.136,
+            0.2434,
+            0.8022,
+            0.6145
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 9: Out at Sea",
+      "layout": "f",
+      "panels": [
+        {
+          "id": "E0595",
+          "kind": "photo",
+          "caption": "Jul 2026 · On deck.",
+          "crop": [
+            0.3514,
+            0.0996,
+            0.7798,
+            0.6552
+          ]
+        },
+        {
+          "id": "E0559",
+          "kind": "photo",
+          "caption": "Cheers to that.",
+          "crop": [
+            0.2467,
+            0.114,
+            0.7014,
+            0.7037
+          ]
+        },
+        {
+          "id": "E0586",
+          "kind": "photo",
+          "caption": "Ship-side hug.",
+          "crop": [
+            0.1281,
+            0.1802,
+            0.8602,
+            0.588
+          ]
+        },
+        {
+          "id": "A0241",
+          "kind": "photo",
+          "caption": "Jul 7 · Golden hour.",
+          "crop": [
+            0.1358,
+            0.1963,
+            0.8057,
+            0.5695
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chapter 10: Hawaii",
+      "layout": "d",
+      "panels": [
+        {
+          "id": "E0774",
+          "kind": "photo",
+          "caption": "Aug 2026 · Hawaii.",
+          "crop": [
+            0.2609,
+            0.0068,
+            0.7048,
+            0.5624
+          ]
+        },
+        {
+          "id": "E0570",
+          "kind": "photo",
+          "caption": "Celebration day.",
+          "crop": [
+            0.2379,
+            0.1363,
+            0.7934,
+            0.4332
+          ]
+        },
+        {
+          "id": "E0646",
+          "kind": "photo",
+          "caption": "Hawaii, all smiles.",
+          "crop": [
+            0.1533,
+            0.3843,
+            0.7088,
+            0.6812
+          ]
+        },
+        {
+          "id": "E0743",
+          "kind": "photo",
+          "caption": "...and onward, together.",
+          "crop": [
+            0.2058,
+            0.3346,
+            0.7614,
+            0.6193
+          ]
+        }
+      ]
+    },
+    {
+      "type": "finale",
+      "title": "Happy Birthday, Anisha!",
+      "outro": "to be continued...",
+      "panels": [
+        {
+          "id": "A0342",
+          "kind": "photo",
+          "crop": [
+            0.2866,
+            0.1534,
+            0.8421,
+            0.6444
+          ]
+        },
+        {
+          "id": "E0612",
+          "kind": "photo",
+          "crop": [
+            0.0,
+            0.25,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ]
+}

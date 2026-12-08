@@ -1,0 +1,57 @@
+/* Shared look for the birthday site (comic paper + bold ink). Every page links ../shared.css. */
+@import url("https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap");
+
+:root {
+  --paper: #fbf3e4;
+  --paper-2: #f4e6cc;
+  --ink: #1d1a16;
+  --ink-soft: #4a433b;
+  --coral: #e8505b;
+  --teal: #1f8a8a;
+  --gold: #f2b134;
+  --sky: #5aa9e6;
+  --radius: 14px;
+  --shadow: 4px 4px 0 var(--ink);
+  --font-display: "Bangers", "Impact", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top nav, identical on every page: Home · Comic · Map · Rooms */
+.bday-nav {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--paper);
+  border-bottom: 3px solid var(--ink);
+}
+.bday-nav a {
+  font-family: var(--font-display); letter-spacing: 1px; font-size: 20px;
+  color: var(--ink); text-decoration: none;
+  padding: 4px 12px; border: 2.5px solid var(--ink); border-radius: 999px;
+  background: #fff;
+}
+.bday-nav a[aria-current="page"] { background: var(--gold); }
+.bday-nav a:hover { background: var(--paper-2); }
+
+.display { font-family: var(--font-display); letter-spacing: 1.5px; font-weight: 400; }
+.btn {
+  display: inline-block; cursor: pointer;
+  font-family: var(--font-display); font-size: 22px; letter-spacing: 1px;
+  color: var(--ink); background: var(--gold);
+  border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 8px 18px; text-decoration: none;
+}
+.btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.card {
+  background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow);
+}

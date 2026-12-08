@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Step Into the Photo</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  main { max-width: 980px; margin: 0 auto; padding: 18px 16px 48px; }
+  h1 { font-family: var(--font-display); font-size: clamp(34px, 8vw, 56px); letter-spacing: 2px; margin: 6px 0 4px; text-align: center; }
+  .lede { text-align: center; margin: 0 auto 16px; max-width: 560px; color: var(--ink-soft); }
+  .picker { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .pick { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; cursor: pointer;
+          font: 700 16px var(--font-body); color: var(--ink); }
+  .pick img { width: 48px; height: 48px; object-fit: cover; border-radius: 9px; border: 2px solid var(--ink); }
+  .pick[aria-pressed="true"] { background: var(--gold); }
+  .stage-wrap { display: flex; justify-content: center; }
+  .stage { position: relative; height: min(60vh, 680px); max-width: 100%; overflow: hidden; background: var(--paper-2); }
+  .stage canvas, .stage .photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage canvas { touch-action: none; }
+  .photo { object-fit: fill; pointer-events: none; transition: opacity .25s; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; font: 400 28px var(--font-display);
+             letter-spacing: 1px; background: rgba(251, 243, 228, .7); }
+  .caption { text-align: center; margin: 14px auto 6px; max-width: 620px; }
+  .caption h2 { font-family: var(--font-display); letter-spacing: 1.5px; font-size: 30px; margin: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; margin-top: 10px; }
+  .slider { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .slider input { width: min(220px, 50vw); accent-color: var(--coral); }
+  .hint { text-align: center; font-size: 14px; color: var(--ink-soft); margin-top: 10px; }
+</style>
+</head>
+<body>
+<nav class="bday-nav"><a href="../">Home</a><a href="../comic/">Comic</a><a href="../map/">Map</a><a href="../rooms/" aria-current="page">Rooms</a></nav>
+<main>
+  <h1>Step Into the Photo</h1>
+  <p class="lede">Our photos, turned into little 3D worlds. Watch the photo come alive, then drag gently to peek around.</p>
+  <div class="picker" id="picker"></div>
+  <div class="stage-wrap"><div class="stage card" id="stage">
+    <img class="photo" id="photo" alt="">
+    <div class="loading" id="loading">Loading…</div>
+  </div></div>
+  <div class="caption"><h2 id="title"></h2><p id="cap"></p></div>
+  <div class="controls">
+    <label class="slider">Photo <input type="range" id="mix" min="0" max="100" value="100"> 3D</label>
+    <button class="btn" id="home">Back to the photo</button>
+    <button class="btn" id="party" style="background: var(--coral)">Party!</button>
+  </div>
+  <p class="hint">Drag to orbit · pinch or scroll to zoom · two fingers to pan</p>
+</main>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage"), photo = $("photo"), loading = $("loading"), mix = $("mix");
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#f4e6cc");
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight("#ffffff", "#b8a68a", 1.0));
+const sun = new THREE.DirectionalLight("#fff4e0", 1.4);
+sun.position.set(1, 3, 2);
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(60, 0.75, 0.01, 100);
+// Headlight: SceneRig textures are albedo only, so light whatever the camera faces (walls too).
+const headlight = new THREE.DirectionalLight("#ffffff", 1.1);
+headlight.position.set(0.3, 0.4, 1);
+headlight.target.position.set(0, 0, -1);
+camera.add(headlight, headlight.target);
+scene.add(camera);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/");
+const loader = new GLTFLoader().setDRACOLoader(draco);
+
+let rooms = [], current = null, room = null, homePose = null, tween = null, sway = null, loadToken = 0;
+
+/** A soft, oversized copy of the photo far behind the 3D photo, so edges and gaps show the photo, not paper. */
+function backdrop(r) {
+  const dist = (r.camera.far_depth || r.camera.target_depth * 3) * 1.15;  // behind every part of the room
+  const h = 2 * dist * Math.tan(THREE.MathUtils.degToRad(r.camera.fov_y) / 2) * 1.6;
+  const canvas = document.createElement("canvas");
+  canvas.width = 256; canvas.height = Math.round(256 / r.camera.aspect);  // fixed before the first upload
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const img = new Image();
+  img.onload = () => {
+    const ctx = canvas.getContext("2d");
+    ctx.filter = "blur(10px)";
+    ctx.drawImage(img, -20, -20, canvas.width + 40, canvas.height + 40);
+    tex.needsUpdate = true;
+  };
+  img.src = r.photo;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(h * r.camera.aspect, h),
+    new THREE.MeshBasicMaterial({ map: tex }));
+  mesh.position.set(0, 0, -dist);
+  return mesh;
+}
+controls.addEventListener("start", () => { sway = null; tween = null; });
+
+function fit() {
+  const aspect = current ? current.camera.aspect : 0.75;
+  const h = stage.parentElement.clientWidth / aspect < stage.clientHeight
+    ? stage.parentElement.clientWidth / aspect : stage.clientHeight;
+  stage.style.width = `${Math.round(Math.min(h * aspect, stage.parentElement.clientWidth))}px`;
+  renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+  camera.aspect = stage.clientWidth / stage.clientHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", fit);
+
+function setMix(v) {
+  mix.value = v;
+  photo.style.opacity = 1 - v / 100;
+}
+mix.addEventListener("input", () => setMix(+mix.value));
+
+/**
+ * SceneRig's up axis is its main support's normal. When that support is a wall, the photo looks
+ * straight along it and the orbit (Y-up) flips; returns the rotation to the photo's own upright.
+ */
+function levelFor(cam) {
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().fromArray(cam.matrix));
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
+  if (Math.abs(fwd.y) < 0.7) return new THREE.Quaternion();
+  return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0).applyQuaternion(q),
+                                                   new THREE.Vector3(0, 1, 0));
+}
+
+/** Puts the camera at the photo's viewpoint and aims the orbit at the scene in front of it. */
+function computeHome(cam, object) {
+  const m = new THREE.Matrix4().makeRotationFromQuaternion(object.quaternion)
+    .multiply(new THREE.Matrix4().fromArray(cam.matrix));
+  const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
+  m.decompose(pos, quat, scl);
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(quat);
+  const center = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3());
+  const d = cam.target_depth || Math.max(0.2, center.clone().sub(pos).dot(fwd));
+  return { pos, quat, target: pos.clone().addScaledVector(fwd, d) };
+}
+
+function goHome(animate) {
+  if (!homePose) return;
+  if (!animate) {
+    camera.position.copy(homePose.pos);
+    camera.quaternion.copy(homePose.quat);
+    controls.target.copy(homePose.target);
+    return;
+  }
+  tween = { t: 0, fromPos: camera.position.clone(), fromTarget: controls.target.clone() };
+}
+
+async function show(r) {
+  current = r;
+  for (const b of document.querySelectorAll(".pick")) b.setAttribute("aria-pressed", b.dataset.id === r.id);
+  $("title").textContent = r.title;
+  $("cap").textContent = r.caption;
+  photo.src = r.photo;
+  setMix(0); photo.style.opacity = 1; mix.value = 0;
+  loading.style.display = "grid";
+  camera.fov = r.camera.fov_y;
+  fit();
+  const token = ++loadToken;
+  if (room) { scene.remove(room); room = null; }
+  const gltf = await loader.loadAsync(r.glb);
+  if (token !== loadToken) return;  // a newer room was picked while this one loaded
+  if (room) scene.remove(room);
+  room = gltf.scene;
+  room.quaternion.copy(levelFor(r.camera));
+  if (r.kind === "photo3d") room.add(backdrop(r));
+  if (r.unlit) room.traverse((o) => {
+    if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ map: o.material.map, side: THREE.DoubleSide });
+  });
+  scene.add(room);
+  homePose = computeHome(r.camera, room);
+  goHome(false);
+  controls.update();
+  const d = homePose.pos.distanceTo(homePose.target);
+  homePose.az = controls.getAzimuthalAngle();
+  homePose.polar = controls.getPolarAngle();
+  homePose.d = d;
+  const lim = r.kind === "photo3d";
+  controls.minAzimuthAngle = lim ? homePose.az - 0.07 : -Infinity;
+  controls.maxAzimuthAngle = lim ? homePose.az + 0.07 : Infinity;
+  controls.minPolarAngle = lim ? homePose.polar - 0.04 : 0;
+  controls.maxPolarAngle = lim ? homePose.polar + 0.04 : Math.PI;
+  controls.minDistance = lim ? d * 0.8 : 0.05;
+  controls.maxDistance = lim ? d * 1.05 : d * 4;
+  controls.enablePan = !lim;
+  document.querySelector(".slider").style.display = r.unlit ? "none" : "";
+  sway = r.unlit ? { t0: performance.now() / 1000 + 1.2 } : null;
+  loading.style.display = "none";
+  setMix(0); photo.style.opacity = 1;
+  // The photo dissolves into its 3D room.
+  let v = 0;
+  const step = () => { v = Math.min(100, v + 2); setMix(v); if (v < 100 && current === r) requestAnimationFrame(step); };
+  setTimeout(() => requestAnimationFrame(step), 700);
+}
+
+$("home").addEventListener("click", () => {
+  goHome(true); setMix(100);
+  if (current && current.unlit) sway = { t0: performance.now() / 1000 + 1.0 };
+});
+
+// Confetti: instanced paper bits falling through the room.
+const N = 400;
+const confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.018, 0.03),
+  new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N);
+confetti.visible = false;
+scene.add(confetti);
+const bits = [];
+const palette = ["#e8505b", "#f2b134", "#1f8a8a", "#5aa9e6", "#ffffff", "#c06bd6"].map((c) => new THREE.Color(c));
+$("party").addEventListener("click", () => {
+  if (!homePose) return;
+  bits.length = 0;
+  const c = homePose.target;
+  for (let i = 0; i < N; i++) {
+    bits.push({ p: new THREE.Vector3(c.x + (Math.random() - .5) * 1.2, c.y + 0.6 + Math.random() * 0.8, c.z + (Math.random() - .5) * 1.2),
+                v: -0.25 - Math.random() * 0.35, r: new THREE.Euler(Math.random() * 6, Math.random() * 6, 0),
+                w: (Math.random() - .5) * 8, phase: Math.random() * 6 });
+    confetti.setColorAt(i, palette[i % palette.length]);
+  }
+  confetti.instanceColor.needsUpdate = true;
+  confetti.visible = true;
+});
+
+const clock = new THREE.Clock(), dummy = new THREE.Object3D();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (tween && homePose) {
+    tween.t = Math.min(1, tween.t + dt * 1.5);
+    const e = tween.t * tween.t * (3 - 2 * tween.t);
+    camera.position.lerpVectors(tween.fromPos, homePose.pos, e);
+    controls.target.lerpVectors(tween.fromTarget, homePose.target, e);
+    if (tween.t >= 1) { tween = null; goHome(false); }
+  }
+  if (confetti.visible) {
+    const floor = homePose.target.y - 1.5;
+    bits.forEach((b, i) => {
+      b.p.y += b.v * dt;
+      b.p.x += Math.sin(clock.elapsedTime * 2 + b.phase) * 0.08 * dt;
+      b.r.x += b.w * dt; b.r.y += b.w * 0.7 * dt;
+      if (b.p.y < floor) b.p.y = floor;
+      dummy.position.copy(b.p); dummy.rotation.copy(b.r); dummy.updateMatrix();
+      confetti.setMatrixAt(i, dummy.matrix);
+    });
+    confetti.instanceMatrix.needsUpdate = true;
+  }
+  if (sway && homePose && !tween) {
+    // Gentle parallax sway until she grabs the view, so the depth is obvious.
+    const t = Math.max(0, performance.now() / 1000 - sway.t0);
+    const ramp = Math.min(1, t / 1.5);
+    const s = new THREE.Spherical(homePose.d,
+      homePose.polar + 0.008 * ramp * Math.sin(t * 0.6), homePose.az + 0.025 * ramp * Math.sin(t * 0.8));
+    camera.position.setFromSpherical(s).add(homePose.target);
+    camera.lookAt(homePose.target);
+  } else if (!tween) controls.update();
+  renderer.render(scene, camera);
+});
+
+rooms = await (await fetch("scenes.json")).json();
+for (const r of rooms) {
+  const b = document.createElement("button");
+  b.className = "pick card";
+  b.dataset.id = r.id;
+  b.innerHTML = `<img src="${r.photo}" alt=""><span>${r.title}</span>`;
+  b.addEventListener("click", () => show(r));
+  $("picker").append(b);
+}
+if (rooms.length) show(rooms[0]);
+</script>
+</body>
+</html>

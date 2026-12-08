@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Anisha &amp; Matt Comic</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { overflow-x: hidden; }
+  .stage {
+    max-width: 640px; margin: 0 auto; padding: 14px 16px 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .book {
+    position: relative; width: min(100%, calc((100svh - 190px) * 0.69)); min-width: min(100%, 300px);
+    aspect-ratio: 3 / 4.35;
+    perspective: 1800px; container-type: inline-size;
+  }
+  .page {
+    position: absolute; inset: 0;
+    background: #fff; border: 3px solid var(--ink); border-radius: 6px;
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    backface-visibility: hidden; transform-style: preserve-3d;
+    visibility: hidden;
+  }
+  .page.on { visibility: visible; z-index: 2; }
+  .page.under { visibility: visible; z-index: 1; }
+  .page.turn-out { visibility: visible; z-index: 3; transform-origin: left center;
+    animation: turnOut .42s ease-in forwards; }
+  .page.turn-in { visibility: visible; z-index: 3; transform-origin: left center;
+    animation: turnIn .42s ease-out forwards; }
+  @keyframes turnOut { from { transform: rotateY(0); } to { transform: rotateY(-100deg); opacity: .6; } }
+  @keyframes turnIn { from { transform: rotateY(-100deg); opacity: .6; } to { transform: rotateY(0); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .page.turn-out, .page.turn-in { animation-duration: .01s; }
+  }
+
+  .chapter {
+    font-family: var(--font-display); letter-spacing: 1.2px; font-size: clamp(16px, 5.2cqw, 26px);
+    background: var(--sky); color: #fff; -webkit-text-stroke: 1px var(--ink);
+    text-shadow: 2px 2px 0 var(--ink);
+    border: 3px solid var(--ink); padding: 2px 10px; align-self: flex-start;
+    transform: rotate(-1deg); line-height: 1.15; margin: 0;
+  }
+  .grid { flex: 1; display: grid; gap: 8px; min-height: 0; grid-template-columns: 1fr 1fr; }
+  .grid.a { grid-template-areas: "p1 p1" "p2 p3" "p4 p4"; grid-template-rows: 1.25fr 1fr 1fr; }
+  .grid.d { grid-template-areas: "p1 p2" "p1 p3" "p4 p4"; grid-template-rows: 1fr 1fr 1.1fr; }
+  .grid.e { grid-template-areas: "p1 p2" "p3 p3" "p4 p5"; grid-template-rows: 1fr 1fr 1fr; }
+  .grid.f { grid-template-areas: "p1 p2" "p1 p2" "p3 p4"; grid-template-rows: 1fr 1fr 1fr; }
+
+  .panel {
+    position: relative; overflow: hidden; min-height: 0; min-width: 0;
+    display: flex; flex-direction: column;
+    border: 3px solid var(--ink); background: var(--paper-2); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ph { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: opacity .35s ease; }
+  .panel img.orig { opacity: 0; }
+  .panel.revealed img.orig { opacity: 1; }
+  .panel.revealed img.styl { opacity: 0; }
+  /* Caption strip under the photo, so it never covers a face. */
+  .cap {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #fff3a8; border-top: 2.5px solid var(--ink);
+    font: 700 clamp(10px, 2.8cqw, 14px)/1.2 var(--font-body); padding: 3px 6px; color: var(--ink);
+  }
+  .panel.revealed .bubble { opacity: 0; transition: opacity .2s; }
+  .sfx {
+    flex: 0 0 auto; transform: rotate(-6deg);
+    font-family: var(--font-display); font-weight: 400; font-size: clamp(13px, 4.2cqw, 22px); letter-spacing: 1px;
+    line-height: 1.1; color: var(--gold); -webkit-text-stroke: 1px var(--ink); text-shadow: 2px 2px 0 var(--coral);
+  }
+  .bubble {
+    position: absolute; right: 6px; top: 6px;
+    background: #fff; border: 2.5px solid var(--ink); border-radius: 50%;
+    font-family: var(--font-display); font-size: clamp(13px, 4.2cqw, 22px); letter-spacing: 1px;
+    padding: 4px 10px; pointer-events: none;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 10px; bottom: -12px;
+    border: 7px solid transparent; border-top: 12px solid var(--ink); border-bottom: 0;
+    transform: rotate(18deg);
+  }
+  .play {
+    position: absolute; right: 8px; bottom: 8px;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--coral); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    display: grid; place-items: center; pointer-events: none;
+  }
+  .play::before { content: ""; margin-left: 5px; border-left: 18px solid #fff;
+    border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+
+  /* Cover */
+  .cover { padding: 0; overflow: hidden; background: var(--ink); }
+  .cover .panel { position: absolute; inset: 0; border: 0; cursor: default; }
+  .cover .masthead {
+    position: absolute; left: 0; right: 0; top: 0; padding: 14px 14px 26px;
+    background: linear-gradient(var(--coral) 0 78%, transparent);
+    text-align: center; pointer-events: none;
+  }
+  .cover h1 {
+    margin: 0; font-family: var(--font-display); font-weight: 400; line-height: .95;
+    font-size: 13cqw; letter-spacing: 1.5px; white-space: nowrap; color: var(--gold);
+    -webkit-text-stroke: 2.5px var(--ink); text-shadow: 5px 5px 0 var(--ink);
+  }
+  .cover .issue {
+    font: 900 clamp(10px, 3cqw, 14px) var(--font-body); color: #fff; letter-spacing: .5px;
+    text-transform: uppercase; margin-top: 6px;
+  }
+  .burst {
+    position: absolute; left: 2px; bottom: 2%; width: 38cqw; aspect-ratio: 1;
+    white-space: pre-line;
+    display: grid; place-items: center; text-align: center; transform: rotate(-10deg);
+    background: var(--gold);
+    clip-path: polygon(50% 0,61% 14%,79% 6%,80% 24%,98% 28%,88% 43%,100% 58%,83% 64%,86% 83%,
+      67% 80%,58% 98%,45% 84%,28% 96%,25% 77%,5% 74%,15% 58%,0 42%,17% 33%,13% 14%,32% 17%);
+    font-family: var(--font-display); font-size: 4.1cqw; line-height: 1.05; letter-spacing: .5px;
+    color: var(--ink); padding: 22%;
+  }
+  .cover .hint {
+    position: absolute; right: 12px; bottom: 14px;
+    font: 900 13px var(--font-body); color: var(--ink); background: #fff;
+    border: 2.5px solid var(--ink); border-radius: 999px; padding: 5px 12px; white-space: nowrap;
+  }
+
+  /* Finale */
+  .finale { padding: 0; overflow: hidden; background: var(--gold); }
+  .finale .panel.main { position: absolute; inset: 10px 10px 22% 10px; }
+  .finale .panel.inset {
+    position: absolute; right: 18px; bottom: 13%; width: 34%; aspect-ratio: 1;
+    border-radius: 50%; box-shadow: 4px 4px 0 var(--ink); z-index: 2;
+  }
+  .finale .splash {
+    position: absolute; left: 0; right: 0; top: 4%; text-align: center; z-index: 3; pointer-events: none;
+    font-family: var(--font-display); font-size: 12.5cqw; line-height: .92; letter-spacing: 2px;
+    color: #fff; -webkit-text-stroke: 2.5px var(--ink); text-shadow: 5px 5px 0 var(--coral);
+    transform: rotate(-4deg);
+  }
+  .finale .tbc {
+    position: absolute; left: 16px; bottom: 5%; z-index: 3;
+    font-family: var(--font-display); font-size: 7cqw; letter-spacing: 1.5px;
+    color: var(--ink);
+  }
+
+  .edge { position: absolute; top: 0; bottom: 0; width: 11%; z-index: 5; background: none; border: 0;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .edge.l { left: 0; } .edge.r { right: 0; }
+
+  .controls { display: flex; align-items: center; gap: 14px; }
+  .controls .btn { min-width: 64px; text-align: center; }
+  .controls .btn[disabled] { opacity: .35; pointer-events: none; }
+  .count { font-family: var(--font-display); font-size: 22px; letter-spacing: 1px; min-width: 64px; text-align: center; }
+  .tip { font-size: 13px; color: var(--ink-soft); text-align: center; margin: 0; }
+
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100; background: rgba(20, 17, 14, .92);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox video { max-width: 100%; max-height: 82vh; border: 3px solid #fff; border-radius: 8px; background: #000; }
+  .lightbox .close { position: absolute; top: 14px; right: 16px; }
+</style>
+</head>
+<body>
+<nav class="bday-nav"><a href="../">Home</a><a href="../comic/" aria-current="page">Comic</a><a href="../map/">Map</a><a href="../rooms/">Rooms</a></nav>
+
+<main class="stage">
+  <div class="book" id="book" aria-live="polite">
+    <button class="edge l" id="edgeL" aria-label="Previous page"></button>
+    <button class="edge r" id="edgeR" aria-label="Next page"></button>
+  </div>
+  <div class="controls">
+    <button class="btn" id="prev" aria-label="Previous page">&larr;</button>
+    <span class="count" id="count">1 / 1</span>
+    <button class="btn" id="next" aria-label="Next page">&rarr;</button>
+  </div>
+  <p class="tip">Swipe or use the arrows to turn pages. Tap a panel to see the real photo.</p>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Video">
+  <button class="btn close" id="closeVid">Close</button>
+  <video id="vid" controls playsinline preload="none"></video>
+</div>
+
+<script>
+(async function () {
+  // ?pin=N lays the page out at N px (headless Chrome can't open windows that narrow).
+  const pin = new URLSearchParams(location.search).get("pin");
+  if (pin) {
+    const st = document.createElement("style");
+    st.textContent = `html,body{width:${+pin}px!important;max-width:${+pin}px!important;box-sizing:border-box;overflow-x:hidden}`;
+    document.head.appendChild(st);
+  }
+  const book = document.getElementById("book");
+  const story = await (await fetch("story.json")).json();
+  const pages = [];
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  // Panel with the comic image, the original underneath, and its overlays.
+  function panel(p, area) {
+    const d = el("div", "panel");
+    if (area) d.style.gridArea = area;
+    const styl = el("img", "styl"); styl.alt = p.caption || "";
+    styl.dataset.src = "img/" + p.id + ".webp";
+    styl.decoding = "async";
+    if (p.focus) styl.style.objectPosition = p.focus;
+    const ph = el("div", "ph");
+    d.appendChild(ph);
+    ph.appendChild(styl);
+    if (p.kind === "video") {
+      ph.appendChild(el("div", "play"));
+      d.addEventListener("click", () => openVideo(p.id));
+    } else {
+      const orig = el("img", "orig"); orig.alt = "";
+      orig.dataset.src = "img/" + p.id + "_o.webp";
+      if (p.focus) orig.style.objectPosition = p.focus;
+      ph.appendChild(orig);
+      d.addEventListener("click", () => {
+        if (!orig.src) orig.src = orig.dataset.src;
+        d.classList.toggle("revealed");
+      });
+    }
+    if (p.bubble) ph.appendChild(el("div", "bubble", p.bubble));
+    if (p.caption || p.sfx) {
+      const cap = el("div", "cap");
+      cap.appendChild(el("span", "", p.caption || ""));
+      if (p.sfx) cap.appendChild(el("span", "sfx", p.sfx));
+      d.appendChild(cap);
+    }
+    return d;
+  }
+
+  for (const pg of story.pages) {
+    let node;
+    if (pg.type === "cover") {
+      node = el("section", "page cover");
+      const pn = panel(pg.panels[0]);
+      pn.style.cursor = "default";
+      node.appendChild(pn);
+      const mh = el("div", "masthead");
+      mh.appendChild(el("h1", "", story.title));
+      mh.appendChild(el("div", "issue", story.issue));
+      node.appendChild(mh);
+      node.appendChild(el("div", "burst", story.badge));
+      node.appendChild(el("div", "hint", "Swipe to start →"));
+    } else if (pg.type === "finale") {
+      node = el("section", "page finale");
+      const main = panel(pg.panels[0]); main.classList.add("main");
+      const inset = panel(pg.panels[1]); inset.classList.add("inset");
+      node.append(main, inset, el("div", "splash", pg.title), el("div", "tbc", pg.outro));
+    } else {
+      node = el("section", "page");
+      node.appendChild(el("h2", "chapter", pg.title));
+      const g = el("div", "grid " + pg.layout);
+      pg.panels.forEach((p, i) => g.appendChild(panel(p, "p" + (i + 1))));
+      node.appendChild(g);
+    }
+    book.appendChild(node);
+    pages.push(node);
+  }
+
+  // Load comic images for pages i-1..i+2 only (pages after the first two load lazily).
+  function load(i) {
+    for (let k = i - 1; k <= i + 2; k++) {
+      if (!pages[k]) continue;
+      pages[k].querySelectorAll("img.styl").forEach(im => { if (!im.src) im.src = im.dataset.src; });
+    }
+  }
+
+  let cur = 0, busy = false;
+  const count = document.getElementById("count");
+  const prevB = document.getElementById("prev"), nextB = document.getElementById("next");
+  function ui() {
+    count.textContent = (cur + 1) + " / " + pages.length;
+    prevB.disabled = cur === 0; nextB.disabled = cur === pages.length - 1;
+  }
+  function show(i) {
+    pages.forEach((p, k) => p.className = p.className.replace(/\b(on|under|turn-in|turn-out)\b/g, "").trim() + (k === i ? " on" : ""));
+    ui();
+  }
+  function go(dir) {
+    const to = cur + dir;
+    if (busy || to < 0 || to >= pages.length) return;
+    load(to);
+    busy = true;
+    const a = pages[cur], b = pages[to];
+    if (dir > 0) { b.classList.add("under"); a.classList.add("turn-out"); }
+    else { a.classList.add("under"); b.classList.add("turn-in"); }
+    const done = () => {
+      cur = to; show(cur); busy = false;
+      pages.forEach(p => p.querySelectorAll(".revealed").forEach(r => r.classList.remove("revealed")));
+    };
+    (dir > 0 ? a : b).addEventListener("animationend", done, { once: true });
+  }
+
+  prevB.onclick = () => go(-1); nextB.onclick = () => go(1);
+  document.getElementById("edgeL").onclick = () => go(-1);
+  document.getElementById("edgeR").onclick = () => go(1);
+  document.addEventListener("keydown", e => {
+    if (lb.classList.contains("open")) { if (e.key === "Escape") closeVideo(); return; }
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  let x0 = null, y0 = null;
+  book.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  book.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    x0 = null;
+  }, { passive: true });
+
+  const lb = document.getElementById("lightbox"), vid = document.getElementById("vid");
+  function openVideo(id) {
+    vid.src = "clips/" + id + ".mp4";
+    lb.classList.add("open");
+    vid.play().catch(() => {});
+  }
+  function closeVideo() { vid.pause(); vid.removeAttribute("src"); vid.load(); lb.classList.remove("open"); }
+  document.getElementById("closeVid").onclick = closeVideo;
+  lb.addEventListener("click", e => { if (e.target === lb) closeVideo(); });
+
+  // #N opens page N (1-based), handy for sharing a page.
+  const start = Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), pages.length - 1);
+  cur = start; load(cur); show(cur);
+  // ?eager loads every page's images up front (used for checking renders).
+  if (new URLSearchParams(location.search).has("eager")) pages.forEach((_, k) => load(k));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+[
+ {
+  "key": "halfmoon",
+  "name": "Half Moon Bay",
+  "lat": 37.462,
+  "lon": -122.446,
+  "blurb": "A sunny beach day at Half Moon Bay, and the very first page of this album.",
+  "song": {
+   "title": "Apocalypse",
+   "artist": "Cigarettes After Sex",
+   "id": "sElE_BfQ67s"
+  },
+  "cover": "A0317",
+  "from": "2023-11-26",
+  "to": "2023-11-26",
+  "photos": [
+   {
+    "id": "A0317",
+    "date": "2023-11-26",
+    "w": 900,
+    "h": 675
+   }
+  ]
+ },
+ {
+  "key": "lick",
+  "name": "Lick Observatory",
+  "lat": 37.341,
+  "lon": -121.643,
+  "blurb": "All the way up Mount Hamilton to the white domes, with the whole valley below.",
+  "song": {
+   "title": "Midnight City",
+   "artist": "M83",
+   "id": "dX3k_QDnzHE"
+  },
+  "cover": "A0089",
+  "from": "2024-03-10",
+  "to": "2024-03-10",
+  "photos": [
+   {
+    "id": "A0348",
+    "date": "2024-03-10",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0089",
+    "date": "2024-03-10",
+    "w": 675,
+    "h": 900
+   }
+  ]
+ },
+ {
+  "key": "menlo",
+  "name": "Menlo Park",
+  "lat": 37.453,
+  "lon": -122.182,
+  "blurb": "A dinner date under the chandeliers in Menlo Park.",
+  "song": {
+   "title": "Harmony Hall",
+   "artist": "Vampire Weekend",
+   "id": "IlkTVMMkCP4"
+  },
+  "cover": "A0267",
+  "from": "2024-06-13",
+  "to": "2024-06-13",
+  "photos": [
+   {
+    "id": "A0267",
+    "date": "2024-06-13",
+    "w": 900,
+    "h": 675
+   }
+  ]
+ },
+ {
+  "key": "santana",
+  "name": "Santana Row & Valley Fair",
+  "lat": 37.321,
+  "lon": -121.948,
+  "blurb": "The spot you two keep coming back to: sunny afternoons, the painted wall, and Valley Fair with friends.",
+  "song": {
+   "title": "Someday",
+   "artist": "The Strokes",
+   "id": "knU9gRUWCno"
+  },
+  "cover": "A0416",
+  "from": "2024-06-22",
+  "to": "2025-08-16",
+  "photos": [
+   {
+    "id": "A0014",
+    "date": "2024-06-22",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0416",
+    "date": "2024-06-22",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0192",
+    "date": "2024-11-07",
+    "w": 675,
+    "h": 900
+   },
+   {
+    "id": "A0174",
+    "date": "2024-11-07",
+    "w": 675,
+    "h": 900
+   },
+   {
+    "id": "A0505",
+    "date": "2025-04-11",
+    "w": 675,
+    "h": 900
+   },
+   {
+    "id": "A0335",
+    "date": "2025-08-16",
+    "w": 900,
+    "h": 675
+   }
+  ]
+ },
+ {
+  "key": "mountainview",
+  "name": "Mountain View",
+  "lat": 37.394,
+  "lon": -122.08,
+  "blurb": "Home base: birthday balloons, dressing up, and dinners at Everest Cuisine.",
+  "song": {
+   "title": "Kesariya",
+   "artist": "Brahmāstra",
+   "id": "BddP6PYo2gs"
+  },
+  "cover": "A0201",
+  "from": "2024-10-05",
+  "to": "2025-08-09",
+  "photos": [
+   {
+    "id": "A0138",
+    "date": "2024-10-05",
+    "w": 675,
+    "h": 900
+   },
+   {
+    "id": "A0321",
+    "date": "2024-12-13",
+    "w": 675,
+    "h": 900
+   },
+   {
+    "id": "A0217",
+    "date": "2024-12-13",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0100",
+    "date": "2024-12-13",
+    "w": 675,
+    "h": 900
+   },
+   {
+    "id": "A0527",
+    "date": "2025-02-22",
+    "w": 900,
+    "h": 506
+   },
+   {
+    "id": "A0201",
+    "date": "2025-08-09",
+    "w": 900,
+    "h": 675
+   }
+  ]
+ },
+ {
+  "key": "chase",
+  "name": "Chase Center, San Francisco",
+  "lat": 37.768,
+  "lon": -122.388,
+  "blurb": "Warriors nights at Chase Center, from the front steps to seats way up high.",
+  "song": {
+   "title": "Gallan Goodiyaan",
+   "artist": "Dil Dhadakne Do",
+   "id": "jCEdTq3j-0U"
+  },
+  "cover": "A0424",
+  "from": "2025-01-05",
+  "to": "2025-10-23",
+  "photos": [
+   {
+    "id": "A0116",
+    "date": "2025-01-05",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0424",
+    "date": "2025-01-05",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0436",
+    "date": "2025-10-23",
+    "w": 675,
+    "h": 900
+   }
+  ]
+ },
+ {
+  "key": "coast",
+  "name": "Pescadero & Pigeon Point",
+  "lat": 37.182,
+  "lon": -122.394,
+  "blurb": "A Highway 1 day: windy cliffs near Pescadero and the Pigeon Point lighthouse.",
+  "song": {
+   "title": "Harmony Hall",
+   "artist": "Vampire Weekend",
+   "id": "IlkTVMMkCP4"
+  },
+  "cover": "A0418",
+  "from": "2025-03-08",
+  "to": "2025-03-08",
+  "photos": [
+   {
+    "id": "A0418",
+    "date": "2025-03-08",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0284",
+    "date": "2025-03-08",
+    "w": 900,
+    "h": 675
+   }
+  ]
+ },
+ {
+  "key": "merritt",
+  "name": "Lake Merritt, Oakland",
+  "lat": 37.799,
+  "lon": -122.26,
+  "blurb": "Race day, then sunshine by the lake.",
+  "song": {
+   "title": "Someday",
+   "artist": "The Strokes",
+   "id": "knU9gRUWCno"
+  },
+  "cover": "A0473",
+  "from": "2025-03-23",
+  "to": "2025-03-23",
+  "photos": [
+   {
+    "id": "A0473",
+    "date": "2025-03-23",
+    "w": 900,
+    "h": 675
+   }
+  ]
+ },
+ {
+  "key": "paloalto",
+  "name": "Palo Alto & Stanford",
+  "lat": 37.435,
+  "lon": -122.166,
+  "blurb": "Meals out in Palo Alto and a sunny afternoon at Stanford with friends.",
+  "song": {
+   "title": "Electric Love",
+   "artist": "BØRNS",
+   "id": "RYr96YYEaZY"
+  },
+  "cover": "A0506",
+  "from": "2025-06-02",
+  "to": "2026-02-07",
+  "photos": [
+   {
+    "id": "A0420",
+    "date": "2025-06-02",
+    "w": 675,
+    "h": 900
+   },
+   {
+    "id": "A0398",
+    "date": "2025-12-13",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0506",
+    "date": "2026-02-07",
+    "w": 675,
+    "h": 900
+   }
+  ]
+ },
+ {
+  "key": "ggp",
+  "name": "Golden Gate Park, San Francisco",
+  "lat": 37.768,
+  "lon": -122.49,
+  "blurb": "A slow, sunny January day in Golden Gate Park.",
+  "song": {
+   "title": "Midnight City",
+   "artist": "M83",
+   "id": "dX3k_QDnzHE"
+  },
+  "cover": "A0253",
+  "from": "2026-01-18",
+  "to": "2026-01-18",
+  "photos": [
+   {
+    "id": "A0253",
+    "date": "2026-01-18",
+    "w": 675,
+    "h": 900
+   },
+   {
+    "id": "A0484",
+    "date": "2026-01-18",
+    "w": 900,
+    "h": 675
+   },
+   {
+    "id": "A0026",
+    "date": "2026-01-18",
+    "w": 900,
+    "h": 675
+   }
+  ]
+ }
+]

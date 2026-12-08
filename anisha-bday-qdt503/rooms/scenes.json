@@ -1,0 +1,60 @@
+[
+ {
+  "id": "sofa",
+  "title": "Our Little Gallery",
+  "caption": "Nov 2025. The floral sofa and the Monets.",
+  "glb": "sofa.glb",
+  "photo": "sofa.webp",
+  "camera": {
+   "matrix": [
+    -1.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.034785,
+    0.999395,
+    0.0,
+    0.0,
+    0.999395,
+    0.034785,
+    0.0,
+    0.0,
+    3.144088,
+    0.0,
+    1.0
+   ],
+   "fov_y": 67.05217650239828,
+   "aspect": 0.75
+  }
+ },
+ {
+  "id": "brunch",
+  "title": "Sunny Brunch",
+  "caption": "Sep 2025. A long brunch by the big windows.",
+  "glb": "brunch.glb",
+  "photo": "brunch.webp",
+  "camera": {
+   "matrix": [
+    -1.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.994868,
+    0.10118,
+    0.0,
+    0.0,
+    0.10118,
+    -0.994868,
+    0.0,
+    0.0,
+    0.336594,
+    0.0,
+    1.0
+   ],
+   "fov_y": 98.88628780407572,
+   "aspect": 0.75
+  }
+ }
+]
