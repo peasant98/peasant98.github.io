@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Needle Drop 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Shrikhand&display=swap">
+<style>
+/* Layout: a record deck at night. The turntable (left) spins while a clip plays and its label shows the cover once
+   revealed; the clip ladder and answer card sit to its right; teams run along the bottom. Single dark theme by choice.
+   Each decade gets its own record-label colour (--d1..--d6), applied as --label for the round. */
+:root {
+  --deck: #0e1316;
+  --plinth: #172027;
+  --line: #2b3842;
+  --text: #eef1ea;
+  --muted: #98a6ad;
+  --vinyl: #09090a;
+  --groove: #1d1d21;
+  --sheen: rgba(255, 255, 255, .07);
+  --metal: #c9cfd3;
+  --metal-dark: #6f7a80;
+  --label-ink: #17110a;
+  --shadow: rgba(0, 0, 0, .55);
+  --d1: #f28c28; --d2: #ff5c9d; --d3: #2ec4b6; --d4: #8fa6ff; --d5: #ffd23f; --d6: #c38bff;
+  --t1: #4fd1c5; --t2: #ff7f6b; --t3: #c7a6ff; --t4: #f6d55c;
+  --label: var(--d1);
+  --f-display: "Shrikhand", "Cooper Black", Georgia, serif;
+  --f-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--deck); color: var(--text); font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
+#app {
+  min-height: 100%; display: flex; flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: clamp(12px, 2vh, 24px);
+}
+[hidden] { display: none !important; }
+.view { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1500px; margin-inline: auto; min-height: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--label); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.eyebrow { font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; color: var(--muted); }
+.btn { font-weight: 600; font-size: 1.05rem; padding: .55em 1.25em; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn.primary { background: var(--label); color: var(--label-ink); border-color: var(--label); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.small { font-size: .92rem; padding: .35em .9em; }
+.btn.warn { border-color: var(--t2); color: var(--t2); }
+kbd { font-family: var(--f-mono); font-size: .8em; color: var(--text); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 .4em; }
+.sw { width: 14px; height: 14px; border-radius: 50%; background: var(--c); flex: none; display: inline-block; }
+.status { font-size: .95rem; color: var(--muted); min-height: 1.5em; margin: 0; }
+.status.bad { color: var(--t2); }
+
+/* ---------- turntable ---------- */
+.platter { position: relative; aspect-ratio: 1; width: 100%; max-width: 100%; }
+.platter::after { /* static light sheen over the spinning record */
+  content: ""; position: absolute; inset: 6%; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 20deg, transparent 0 10%, var(--sheen) 14%, transparent 22% 58%, var(--sheen) 64%, transparent 72%);
+}
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 1.4; }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--label); stroke-linecap: round; stroke-dasharray: 0 100; }
+.record {
+  position: absolute; inset: 6%; border-radius: 50%;
+  background: repeating-radial-gradient(circle, var(--vinyl) 0 2px, var(--groove) 2px 3px);
+  box-shadow: 0 18px 50px -12px var(--shadow);
+  animation: spin 1.8s linear infinite; animation-play-state: paused;
+}
+body.playing .record { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.label {
+  position: absolute; inset: 31%; border-radius: 50%; overflow: hidden; background: var(--label); color: var(--label-ink);
+  display: grid; place-content: center; text-align: center; gap: 2px;
+}
+.label::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5%; height: 5%; translate: -50% -50%; border-radius: 50%; background: var(--deck); }
+.label img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lbl-dec { font-family: var(--f-display); font-size: clamp(1.1rem, 4.4vmin, 2.6rem); line-height: 1; padding-top: .5em; }
+.lbl-sub { font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: clamp(.55rem, 1.2vmin, .8rem); }
+.arm { position: absolute; left: 96%; top: 3%; width: 0; height: 68%; transform-origin: 0 0; transform: rotate(2deg); transition: transform .7s cubic-bezier(.3, .7, .2, 1); }
+body.playing .arm { transform: rotate(22deg); }
+.arm .rod { position: absolute; left: -3px; top: 0; width: 6px; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--metal-dark), var(--metal), var(--metal-dark)); }
+.arm .pivot { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle, var(--metal) 30%, var(--metal-dark) 32% 60%, var(--plinth) 62%); }
+.arm .head { position: absolute; left: -9px; bottom: -6px; width: 18px; height: 28px; border-radius: 3px; background: var(--metal); }
+
+/* ---------- lobby ---------- */
+.lobby { display: grid; align-content: start; gap: clamp(18px, 3vh, 34px); justify-items: center; text-align: center; padding-block: clamp(8px, 3vh, 40px); }
+.hero { display: flex; align-items: center; gap: clamp(16px, 4vw, 48px); flex-wrap: wrap; justify-content: center; }
+.hero .platter { width: clamp(150px, 26vmin, 240px); }
+.brand { font-family: var(--f-display); font-weight: 400; font-size: clamp(3rem, 9vw, 6.2rem); line-height: 1; margin: 0; color: var(--label); }
+.tagline { font-size: clamp(1.05rem, 2.4vw, 1.35rem); max-width: 44ch; margin: .4em 0 0; text-wrap: balance; }
+.hero-text { text-align: left; }
+.how { display: grid; gap: clamp(18px, 3vw, 40px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); width: min(100%, 1000px); text-align: left; }
+.how h2 { font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: .95rem; color: var(--label); margin: 0 0 10px; }
+.how ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.keys { margin: 12px 0 0; color: var(--muted); font-size: .92rem; line-height: 2; }
+.team-setup { display: grid; gap: 8px; }
+.trow { display: flex; align-items: center; gap: 10px; }
+.trow input { flex: 1; min-width: 0; background: var(--plinth); border: 1.5px solid var(--line); border-radius: 10px; padding: .45em .8em; font-size: 1.05rem; }
+.trow input:focus { border-color: var(--c); outline: none; }
+.lobby-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+.lobby-actions .btn:not(.small) { font-size: 1.25rem; }
+.note { color: var(--muted); font-size: .9rem; margin: 0; max-width: 70ch; }
+
+.hub-link { justify-self: start; color: var(--muted); font-weight: 600; text-decoration: none; }
+.hub-link:hover { color: var(--text); }
+/* ---------- play ---------- */
+.play { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: clamp(10px, 1.8vh, 20px); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; }
+.where { display: flex; align-items: baseline; gap: .7em; flex-wrap: wrap; }
+.where .show { font-family: var(--f-display); font-size: clamp(1.4rem, 2.8vw, 2.1rem); color: var(--label); line-height: 1.1; }
+.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.count { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent; padding: 0; }
+.dot.seen { background: var(--line); border-color: var(--line); }
+.dot.won { background: var(--c); border-color: var(--c); }
+.dot.now { outline: 2px solid var(--label); outline-offset: 2px; }
+.tools { display: flex; gap: 8px; }
+.stage { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 64px); align-items: center; min-height: 0; }
+.stage .platter { width: min(100%, 62vh, 560px); justify-self: center; }
+.panel { display: grid; gap: clamp(14px, 2.4vh, 24px); min-width: 0; }
+.prize { font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: clamp(.85rem, 1.6vmin, 1.05rem); color: var(--muted); margin: 0; }
+.clips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.clip {
+  display: grid; gap: 2px; justify-items: center; padding: .7em .5em; border-radius: 16px;
+  border: 2px solid var(--line); background: var(--plinth); text-align: center;
+}
+.clip b { font-size: clamp(1.15rem, 2.6vmin, 1.7rem); font-variant-numeric: tabular-nums; }
+.clip span { font-size: .85rem; color: var(--muted); }
+.clip.unlocked { border-color: var(--label); }
+.clip.on { background: var(--label); color: var(--label-ink); border-color: var(--label); }
+.clip.on span { color: var(--label-ink); }
+.clip:disabled { opacity: .35; cursor: default; }
+.timer { font-family: var(--f-mono); color: var(--muted); font-size: 1rem; font-variant-numeric: tabular-nums; margin: 0; min-height: 1.5em; }
+.card { border: 1.5px solid var(--line); border-radius: 20px; padding: clamp(16px, 2.6vh, 28px) clamp(18px, 2.4vw, 32px); background: var(--plinth); display: grid; gap: .4em; }
+.card dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3em 1em; align-items: baseline; }
+.card dt { font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--muted); }
+.card dd { margin: 0; font-size: clamp(1.1rem, 2.4vmin, 1.5rem); color: var(--muted); }
+.card h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(1.9rem, 5.2vmin, 4rem); line-height: 1.08; margin: 0; color: var(--label); text-wrap: balance; overflow-wrap: anywhere; }
+.card .artist { font-size: clamp(1.2rem, 3vmin, 2rem); font-weight: 700; margin: 0; }
+.card .meta { color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
+.card.flip h2 { animation: drop .6s cubic-bezier(.2, .8, .2, 1); }
+@keyframes drop { from { transform: translateY(-14px); opacity: 0; } }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.team { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: var(--plinth); border: 1px solid var(--line); border-radius: 16px; flex-wrap: wrap; }
+.team .nm { flex: 1; min-width: 6em; font-weight: 700; font-size: clamp(1rem, 2vmin, 1.3rem); overflow-wrap: anywhere; line-height: 1.2; }
+.team .sc { font-family: var(--f-mono); font-size: clamp(1.6rem, 3.6vmin, 2.4rem); font-variant-numeric: tabular-nums; line-height: 1; min-width: 1.6em; text-align: right; }
+.give { font-weight: 700; font-size: 1rem; padding: .4em .8em; border-radius: 999px; border: 2px solid var(--c); background: transparent; color: var(--c); white-space: nowrap; }
+.give[aria-pressed="true"] { background: var(--c); color: var(--deck); }
+.team.bump .sc { animation: bump .7s; }
+@keyframes bump { 40% { transform: scale(1.4); color: var(--c); } }
+.legend { text-align: center; color: var(--muted); font-size: .88rem; margin: 0; }
+
+/* ---------- round intro ---------- */
+.intro { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; gap: clamp(14px, 2.6vh, 28px); padding-block: 4vh; }
+.intro h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(3.2rem, 12vw, 8.5rem); line-height: 1; margin: 0; color: var(--label); }
+.intro .blurb { font-size: clamp(1.1rem, 2.5vmin, 1.6rem); max-width: 40ch; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.chip { display: flex; gap: .6em; align-items: center; padding: .4em 1.1em; border: 1px solid var(--line); border-radius: 999px; background: var(--plinth); font-weight: 600; }
+.chip b { font-family: var(--f-mono); font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.intro .row, .final .row { justify-content: center; }
+.intro .row .btn { font-size: 1.25rem; }
+
+/* ---------- final ---------- */
+.final { display: grid; align-content: start; gap: clamp(18px, 3vh, 34px); justify-items: center; text-align: center; padding-block: 3vh; }
+.final h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(2.6rem, 9vw, 6.5rem); line-height: 1.05; margin: 0; color: var(--c, var(--label)); text-wrap: balance; }
+.board { display: grid; gap: 8px; width: min(100%, 560px); }
+.board .chip { justify-content: space-between; font-size: 1.15rem; border-radius: 12px; }
+.board .chip span { display: flex; align-items: center; gap: .6em; min-width: 0; overflow-wrap: anywhere; }
+.credits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; width: 100%; text-align: left; }
+.credits h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.4rem; color: var(--c); margin: 0 0 6px; }
+.credits ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.credits li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.credits li .pair { display: flex; gap: 3px; }
+.credits li .sw { width: 10px; height: 10px; }
+.credits li small { color: var(--muted); display: block; }
+
+@media (max-width: 860px) {
+  .stage { grid-template-columns: 1fr; }
+  .stage .platter { width: min(78vw, 360px); }
+  .legend { display: none; }
+  .hero-text { text-align: center; }
+}
+@media (max-width: 480px) {
+  .clips { gap: 6px; }
+  .clip span { font-size: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="lobby" class="view lobby" hidden>
+    <a class="hub-link" href="../" hidden>← All games</a>
+    <div class="hero">
+      <div class="platter" aria-hidden="true">
+        <div class="record"><div class="label"><span class="lbl-dec">♪</span><span class="lbl-sub">Side A</span></div></div>
+        <div class="arm"><span class="rod"></span><span class="pivot"></span><span class="head"></span></div>
+      </div>
+      <div class="hero-text">
+        <h1 class="brand">Needle Drop 3</h1>
+        <p class="tagline" id="tagline"></p>
+      </div>
+    </div>
+    <div class="how">
+      <div>
+        <h2>How to play</h2>
+        <ol>
+          <li>Press play for a 1-second clip. The needle drops in the middle of the song, not on the chorus everyone knows.</li>
+          <li>Nobody? Play a longer clip: 3 seconds drops the prize to 2 points, 6 seconds drops it to 1.</li>
+          <li>The song title wins those points, and naming the artist is worth 1 more. Tap the buttons for whichever team got each.</li>
+          <li>Reveal to show the cover and play the full 30-second preview. Sing along.</li>
+        </ol>
+        <p class="keys"><kbd>Space</kbd> play or stop · <kbd>L</kbd> longer clip · <kbd>R</kbd> reveal · <kbd>1</kbd>–<kbd>4</kbd> song points · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> artist point · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>F</kbd> full screen</p>
+      </div>
+      <div>
+        <h2>Teams tonight</h2>
+        <div class="team-setup" id="teamList"></div>
+        <p style="margin:10px 0 0"><button class="btn small" data-act="add" id="addTeam">Add a team</button></p>
+      </div>
+    </div>
+    <div class="lobby-actions" id="lobbyActions"></div>
+    <div class="lobby-actions">
+      <button class="btn small" data-act="chime">Test the speakers</button>
+      <p class="status" id="netStatus">Checking that the song previews can load…</p>
+    </div>
+    <p class="note">Needs an internet connection: the clips are Apple's official 30-second iTunes previews, streamed when you press play. The score saves in this browser, so a refresh won't lose your place.</p>
+  </section>
+
+  <section id="intro" class="view" hidden>
+    <div class="intro">
+      <p class="eyebrow" id="iNum"></p>
+      <h2 id="iName"></h2>
+      <p class="blurb" id="iBlurb"></p>
+      <div class="chips" id="iChips"></div>
+      <div class="row">
+        <button class="btn" data-act="prev" id="iBack">← Back</button>
+        <button class="btn primary" data-act="next" id="iGo"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="play" class="view play" hidden>
+    <header class="bar">
+      <div class="where" id="pWhere"></div>
+      <div class="progress"><div class="dots" id="pDots"></div><span class="count" id="pCount"></span></div>
+      <div class="tools">
+        <button class="btn small" data-act="fs" id="fsBtn">Full screen</button>
+        <button class="btn small" data-act="lobby">Lobby</button>
+      </div>
+    </header>
+    <div class="stage">
+      <div class="platter">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="track" cx="50" cy="50" r="48.5"></circle>
+          <circle class="prog" id="ring" cx="50" cy="50" r="48.5" pathLength="100"></circle>
+        </svg>
+        <div class="record"><div class="label" id="pLabel"></div></div>
+        <div class="arm" aria-hidden="true"><span class="rod"></span><span class="pivot"></span><span class="head"></span></div>
+      </div>
+      <div class="panel">
+        <p class="prize" id="pPrize"></p>
+        <div class="clips" id="pClips"></div>
+        <p class="timer" id="pTimer" aria-live="off"></p>
+        <p class="status" id="pStatus" role="status"></p>
+        <div class="card" id="pCard" aria-live="polite"></div>
+        <div class="row">
+          <button class="btn" data-act="prev">← Back</button>
+          <button class="btn" data-act="reveal" id="bReveal">Reveal</button>
+          <button class="btn" data-act="full" id="bFull" hidden></button>
+          <button class="btn" data-act="next" id="bNext"></button>
+        </div>
+      </div>
+    </div>
+    <div class="teams" id="pTeams"></div>
+    <p class="legend"><kbd>Space</kbd> play or stop · <kbd>L</kbd> longer clip · <kbd>R</kbd> reveal · <kbd>1</kbd>–<kbd>4</kbd> song points · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> artist point · tap again to take points back</p>
+  </section>
+
+  <section id="final" class="view final" hidden>
+    <p class="eyebrow" id="fEyebrow"></p>
+    <h2 id="fWinner"></h2>
+    <div class="board" id="fBoard"></div>
+    <div class="credits" id="fCredits"></div>
+    <div class="row">
+      <button class="btn" data-act="prev">← Last song</button>
+      <button class="btn primary" data-act="again">Play again, same teams</button>
+      <button class="btn" data-act="lobby">Lobby</button>
+    </div>
+  </section>
+</div>
+
+<script>
+// Filled in by build_game.py from songs_resolved.json: decade, title, artist, year, iTunes track id, preview URL, cover URL
+const SONGS = /*SONGS*/[{"decade": "1970s", "t": "Hotel California", "a": "Eagles", "y": 1977, "id": 635770202, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/88/c5/10/88c510d0-aedc-5cfa-7927-c4cb189dd66a/mzaf_259643292410212874.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/88/16/2c/88162c3d-46db-8321-61f3-3a47404cfe76/075596050920.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1970s", "t": "Take Me Home, Country Roads", "a": "John Denver", "y": 1971, "id": 1482519924, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/97/82/c2/9782c26a-598e-8c43-038b-dd66895ce715/mzaf_501341473143392914.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/f4/2c/6c/f42c6c52-ec35-7951-0088-3ef8e57270c6/cover.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1970s", "t": "Sweet Home Alabama", "a": "Lynyrd Skynyrd", "y": 1974, "id": 1413948381, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3c/6d/b5/3c6db5f7-9d5f-0207-f0ae-c64a70ffd186/mzaf_17818188901638567993.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cc/ff/39/ccff392e-ec9d-1ffd-6c1b-d21978bca939/06UMGIM02061.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1970s", "t": "Lovely Day", "a": "Bill Withers", "y": 1977, "id": 391725492, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4d/4f/4d/4d4f4def-089f-5ead-eb65-c2e754c4eb0b/mzaf_17532940935688196080.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/3a/93/40/3a9340a1-73f7-5bbb-86a2-15a4ba20acea/884977735840.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1970s", "t": "Kung Fu Fighting", "a": "Carl Douglas", "y": 1974, "id": 1436092826, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2d/26/c6/2d26c66d-eb2e-c861-40d9-b2a762196208/mzaf_8897577051555614309.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/a3/39/d0/a339d06c-ec27-a414-ed4e-a8783d474d4b/5414939482373.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1970s", "t": "You're So Vain", "a": "Carly Simon", "y": 1972, "id": 283534464, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/29/58/f3/2958f346-966a-1f7c-b5ed-c15686c65248/mzaf_9813364377270526511.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music7/v4/f4/4c/42/f44c42f5-99c5-489e-b8f3-994f6dd525cf/dj.jjblspou.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1980s", "t": "Africa", "a": "Toto", "y": 1982, "id": 185717604, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/3d/07/bb3d07a3-b3af-2c99-5c9f-eb72796268c2/mzaf_11871467005041854011.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/69/ce/d2/69ced240-07a7-2a04-bbab-2afbacf30809/074643772822.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1980s", "t": "Total Eclipse of the Heart", "a": "Bonnie Tyler", "y": 1983, "id": 1504111288, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/47/3d/35/473d35b3-b379-12d9-8fbf-88299e3cad7e/mzaf_5191559564499798673.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/20/74/b8/2074b81d-d546-b0c2-d85b-dda3a5e17661/886448236856.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1980s", "t": "Don't You (Forget About Me)", "a": "Simple Minds", "y": 1985, "id": 1443234020, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/45/ea/da/45eada03-0d10-fdd1-3c48-dba500a7ec46/mzaf_16257786380485513644.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/28/6e/43/286e43ed-12e3-f007-966f-ebd6c25b96bf/15UMGIM42148.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1980s", "t": "Footloose", "a": "Kenny Loggins", "y": 1984, "id": 1058079258, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/87/d3/c2/87d3c24f-39fc-8fda-f17d-8dd540a044d1/mzaf_6649855132296668843.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/cf/ea/1e/cfea1eda-337a-098b-060d-7d55bad1ff57/mzm.wnowqorp.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1980s", "t": "Karma Chameleon", "a": "Culture Club", "y": 1983, "id": 724204821, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7c/de/e5/7cdee5ce-a379-9f68-0602-8cf8c57311ac/mzaf_10937102495873020253.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/64/60/01/646001cb-c2d2-7973-2361-2ed830659724/13ULAIM49270.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1980s", "t": "Never Gonna Give You Up", "a": "Rick Astley", "y": 1987, "id": 1624945512, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f4/df/d0/f4dfd0bf-357f-558c-07b3-7b59400fff62/mzaf_11202855818963280395.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/de/eb/63/deeb63c1-7bc0-9153-cfa3-fd9e4929aacf/4050538826562.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1990s", "t": "Wonderwall", "a": "Oasis", "y": 1995, "id": 1517447333, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/16/93/ab16933c-6203-3db9-9da9-513ff1c8496d/mzaf_16993612140334549994.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/04/92/e0/0492e08b-cbcc-9969-9ad6-8f5a0888068c/5051961007107.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1990s", "t": "Gangsta's Paradise", "a": "Coolio & L.V.", "y": 1995, "id": 1827554491, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c1/26/78/c1267871-2673-1455-2f43-b43d73d0ced8/mzaf_12147033345912804634.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/88/6c/9f/886c9fa3-3ae3-dda9-2910-b91bb0e46c6a/016998558966.png/600x600bb.jpg", "o": 10.0}, {"decade": "1990s", "t": "Semi-Charmed Life", "a": "Third Eye Blind", "y": 1997, "id": 164394654, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/cc/8f/d2cc8f6e-34cd-2bed-40ee-ce88d1abef67/mzaf_17781769716708632611.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/fc/42/21/mzi.uiahpqeo.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1990s", "t": "MMMBop", "a": "Hanson", "y": 1997, "id": 1440790544, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8c/6d/db/8c6ddba0-e5ba-977e-5258-1512a1fbb1cd/mzaf_7353445484288718038.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/2d/00/8c/2d008c91-a13d-c60a-9ed1-ed715c583f7c/06UMGIM20991.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1990s", "t": "What's Up?", "a": "4 Non Blondes", "y": 1993, "id": 1440902348, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d6/b1/ba/d6b1bac8-db47-6e68-42fb-6c71344b7859/mzaf_2727107394061003141.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/da/24/f6/da24f6e0-b8bb-2629-d546-917360a7943f/ticket.kcqwzban.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "1990s", "t": "All Star", "a": "Smash Mouth", "y": 1999, "id": 1440719249, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6d/d6/ec/6dd6ec4d-c578-a066-13fc-f7149d5d8b87/mzaf_2076811611516979140.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/f0/8e/8c/f08e8c35-ff42-1a9e-00cb-31e54b712a0a/06UMGIM12975.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2000s", "t": "Seven Nation Army", "a": "The White Stripes", "y": 2003, "id": 1533513537, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/2d/58/fe2d587f-6344-3fb3-43f7-d318a6253dcc/mzaf_16825320951570507954.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/07/25/09/0725098a-09f4-f240-e551-94384a590371/886448799009.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2000s", "t": "Viva la Vida", "a": "Coldplay", "y": 2008, "id": 1122773680, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/30/8e/a3308eed-d8b7-e0b3-f09d-5e1b0f4d660a/mzaf_8517946447501075134.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/52/aa/85/52aa851f-15b7-6322-f91f-df84b15b7b19/190295978044.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2000s", "t": "Hollaback Girl", "a": "Gwen Stefani", "y": 2005, "id": 1491226770, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/aa/ab/dd/aaabdd89-7ca3-e6fe-86d1-e00b054d9332/mzaf_6128231353075845529.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/54/72/05/5472050c-5ec7-8cc5-787d-43f0d7f916d2/19UM1IM10385.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2000s", "t": "Unwritten", "a": "Natasha Bedingfield", "y": 2004, "id": 430514893, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c1/9f/d1/c19fd1a0-81c2-e342-0b05-709a07b1c320/mzaf_6968857392182098040.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1b/dd/1c/1bdd1cf6-c75e-e174-1fda-65d320a4e178/ticket.ejbavdpq.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2000s", "t": "Use Somebody", "a": "Kings of Leon", "y": 2008, "id": 290303018, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/23/1d/b3/231db3c5-a99c-3fba-5d3b-f6e9cdbeb841/mzaf_12581310710694950303.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/74/25/4c/74254c8b-e03d-44e8-304d-4cde508b8cfb/dj.swemfdrr.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2000s", "t": "Bad Romance", "a": "Lady Gaga", "y": 2009, "id": 1476095084, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/61/91/8b619112-037f-cf92-6ea2-49b2c2e6da93/mzaf_15075202270114110481.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1f/25/c4/1f25c4bf-7f7a-ff26-8769-20ab6052dadf/09UMGIM40719.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2010s", "t": "Pumped Up Kicks", "a": "Foster the People", "y": 2011, "id": 435761212, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/5b/df/065bdfe1-4d16-53c9-f24d-f1ad16983f92/mzaf_15283020811004936626.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ba/07/5b/ba075b3c-f0c4-b519-59f3-7ae74d43246b/dj.lajxsvkg.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2010s", "t": "Call Me Maybe", "a": "Carly Rae Jepsen", "y": 2012, "id": 1440874008, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/0b/c4/5e0bc4b4-51fb-c992-4953-8cc13ecfb773/mzaf_4904797060238555261.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/14/54/19/145419b2-96f6-fc9e-3110-fbdc78022df6/12UMGIM48177.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2010s", "t": "Riptide", "a": "Vance Joy", "y": 2013, "id": 1022164261, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1e/de/ea/1edeea50-c0f4-9d95-f0b8-b23a1af561db/mzaf_6343110017276582270.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7a/1c/65/7a1c6571-34e9-bb77-32be-90c72ba003c0/075679920355.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2010s", "t": "Take Me to Church", "a": "Hozier", "y": 2014, "id": 900672609, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fb/95/fe/fb95fea4-aab2-151d-7e2d-a3b2740de243/mzaf_5007348610386911589.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/5e/1b/f1/5e1bf1de-e5f1-e73e-0752-e7882b4f2d57/886444718820.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2010s", "t": "Feel It Still", "a": "Portugal. The Man", "y": 2017, "id": 1229315050, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/63/7c/dd/637cdd7a-3000-0784-28c7-dcbfe99209c8/mzaf_2191237013429360837.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/76/fc/2d/76fc2dba-69ea-2718-012d-962dcb661bf1/075679896933.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2010s", "t": "Old Town Road", "a": "Lil Nas X", "y": 2019, "id": 1468166468, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/32/9c/42/329c4214-8cce-5382-aa92-fe87e013f3d5/mzaf_14962210134357559640.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/07/d4/c3/07d4c33e-b793-d78f-bb1b-52f1e224da88/886447788264.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2020s", "t": "Dynamite", "a": "BTS", "y": 2020, "id": 1627575419, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/43/06/1e/43061eb6-9052-60da-7e95-aed315c0b34c/mzaf_2639750113226374892.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/f7/68/9c/f7689ce3-6d41-60cd-62d2-57a91ddf5b9d/196922067341_Cover.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2020s", "t": "About Damn Time", "a": "Lizzo", "y": 2022, "id": 1634655870, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1f/1d/91/1f1d9169-e7a4-85f4-c614-845640028993/mzaf_14417727468767979062.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/b8/20/f9/b820f951-e53c-93bf-e75d-33df6165e7c1/075679736109.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2020s", "t": "Kill Bill", "a": "SZA", "y": 2022, "id": 1794645015, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/af/71/f2/af71f2b9-e55c-feca-21c2-b405a68da2ef/mzaf_1101629428964076916.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/05/7d/73057d8f-846c-01b8-2760-6d3c3071c48a/196872790276.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2020s", "t": "A Bar Song (Tipsy)", "a": "Shaboozey", "y": 2024, "id": 1749591722, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/46/6f/7f/466f7f67-0365-ddf8-16c2-e033371d2f7e/mzaf_3764341442720608698.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/be/db/81/bedb81c3-ca23-a1b9-f275-59e46ae4fdb1/197342625517_cover.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2020s", "t": "Good Luck, Babe!", "a": "Chappell Roan", "y": 2024, "id": 1737497080, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/6d/4f/c36d4f23-b87f-046d-7a0e-e3e05d180b2a/mzaf_17235999651335214399.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/29/a7/c4/29a7c478-351d-25eb-a116-3e68118cdab8/24UMGIM31246.rgb.jpg/600x600bb.jpg", "o": 10.0}, {"decade": "2020s", "t": "Golden", "a": "HUNTR/X (KPop Demon Hunters)", "y": 2025, "id": 1820264150, "p": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4a/9d/a1/4a9da1c4-096f-8f45-4a3b-c883c45ca451/mzaf_3059921854949935161.plus.aac.p.m4a", "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e1/15/42/e1154273-8ecd-5702-e6e6-597f28001681/25UMGIM82363.rgb.jpg/600x600bb.jpg", "o": 10.0}]/*END*/;
+const DECADES = [
+  { key: "1970s", name: "The ’70s", short: "’70s", blurb: "Disco balls and bell-bottoms." },
+  { key: "1980s", name: "The ’80s", short: "’80s", blurb: "Big hair, synths and power ballads." },
+  { key: "1990s", name: "The ’90s", short: "’90s", blurb: "Boy bands, girl power and grunge." },
+  { key: "2000s", name: "The 2000s", short: "2000s", blurb: "Flip phones and packed dance floors." },
+  { key: "2010s", name: "The 2010s", short: "2010s", blurb: "The streaming era, past the obvious ones." },
+  { key: "2020s", name: "The 2020s", short: "2020s", blurb: "Songs from the last few years." },
+];
+const ROUNDS = DECADES.map((d, k) => ({ ...d, color: `var(--d${k + 1})`, songs: SONGS.filter(s => s.decade === d.key) }))
+  .filter(R => R.songs.length);
+const TOTAL = ROUNDS.reduce((n, R) => n + R.songs.length, 0);
+const CLIPS = [1, 3, 6];                 // seconds; clip n (1-based) is worth 4 - n points for the song title
+const COLORS = ["var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)"];
+const KEY = "needle-drop-3-v1"; // its own save, so the earlier games keep their scores
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let S, lastId = null, lastRevealed = false, bumpK = -1, armedReset = null;
+
+const RENAMED = { "Team Anisha": "Team AY", "Team Matt": "Team Matty Boy" }; // nicknames (11-09); old saved games pick them up too
+const fresh = (teams = ["Team AY", "Team Matty Boy"]) => ({ lobby: true, started: false, view: "intro", r: 0, i: 0, teams, songs: {} });
+const fid = (r, i) => r + "-" + i;
+const F = (r = S.r, i = S.i) => (S.songs[fid(r, i)] ||= { level: 0, revealed: false, song: null, artist: null });
+const cur = () => ROUNDS[S.r].songs[S.i];
+const worth = f => 4 - Math.max(1, f.level);
+const teamName = k => (S.teams[k] || "").trim() || `Team ${k + 1}`;
+const scores = () => {
+  const s = S.teams.map(() => 0);
+  for (const f of Object.values(S.songs)) {
+    if (f.song && f.song.team < s.length) s[f.song.team] += f.song.pts;
+    if (f.artist != null && f.artist < s.length) s[f.artist] += 1;
+  }
+  return s;
+};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function loadSaved() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.teams) && s.songs) { s.teams = s.teams.map(n => RENAMED[n] || n); return s; } } catch (e) {}
+  return null;
+}
+function commit() { save(); render(); }
+
+/* ---------- audio: one player; a clip stops itself once the preview's own clock passes the clip length ---------- */
+const audio = new Audio();
+audio.preload = "auto";
+const pre = new Audio();               // warms the cache with the next song's preview
+pre.preload = "auto";
+let clipStart = 0, clipEnd = null, playingLevel = 0, pendingSeek = null;
+const retried = new Set();
+
+function setStatus(msg, bad = true) { const el = $("#pStatus"); el.textContent = msg; el.classList.toggle("bad", bad && !!msg); }
+function loadSong(s) { if (audio.dataset.id !== String(s.id)) { audio.src = s.p; audio.dataset.id = String(s.id); } }
+// Clips start mid-song at s.o (picked by resolve_previews.py where the preview has no quiet patch); the reveal plays from the top.
+function play(sec, level) {
+  const s = cur();
+  loadSong(s);
+  clipStart = level ? (s.o || 0) : 0;
+  clipEnd = sec == null ? null : clipStart + sec; playingLevel = level;
+  setStatus("");
+  cancelPending();
+  const go = () => {
+    pendingSeek = null;
+    try { audio.currentTime = clipStart; } catch (e) {}
+    const p = audio.play();
+    document.body.classList.add("playing");
+    renderClips();
+    if (p && p.then) p.then(tick).catch(err => {
+      if (err.name === "NotAllowedError") setStatus("The browser blocked the sound. Press play again.");
+      if (err.name !== "AbortError") stop();
+    }); else tick();
+  };
+  if (audio.readyState >= 1) go(); // seeking needs the preview's metadata first
+  else { pendingSeek = go; audio.addEventListener("loadedmetadata", go, { once: true }); }
+}
+function cancelPending() { if (pendingSeek) { audio.removeEventListener("loadedmetadata", pendingSeek); pendingSeek = null; } }
+function stop() { cancelPending(); audio.pause(); }
+function tick() {
+  if (clipEnd != null && audio.currentTime >= clipEnd) audio.pause();
+  paintProgress();
+  if (!audio.paused) requestAnimationFrame(tick);
+}
+function paintProgress() {
+  const len = clipEnd != null ? clipEnd - clipStart : (isFinite(audio.duration) ? audio.duration : 30);
+  const t = Math.min(Math.max(0, (audio.currentTime || 0) - clipStart), len);
+  $("#ring").style.strokeDasharray = `${(t / len) * 100} 100`;
+  $("#pTimer").textContent = playingLevel || !audio.paused ? `${t.toFixed(1)} s of ${Math.round(len)} s` : "";
+}
+audio.addEventListener("pause", () => { document.body.classList.remove("playing"); playingLevel = 0; if (!S.lobby && S.view === "play") renderClips(); });
+audio.addEventListener("error", () => {
+  if (!audio.dataset.id) return;
+  const s = cur();
+  if (!s || audio.dataset.id !== String(s.id)) return;
+  if (!retried.has(s.id)) { retried.add(s.id); return refreshPreview(s, () => play(clipEnd == null ? null : clipEnd - clipStart, playingLevel)); }
+  setStatus("This clip didn't load. Check the internet connection, or skip to the next song.");
+});
+// Apple occasionally moves preview files; look the track up again by its id (JSONP works from a local file).
+function refreshPreview(s, then) {
+  const cb = "ndLookup" + s.id, el = document.createElement("script");
+  window[cb] = d => {
+    delete window[cb]; el.remove();
+    const r = d && d.results && d.results[0];
+    if (r && r.previewUrl) { s.p = r.previewUrl; audio.dataset.id = ""; then(); }
+    else setStatus("Apple no longer has a preview for this song. Skip to the next one.");
+  };
+  el.onerror = () => { delete window[cb]; setStatus("Can't reach Apple's preview server. Check the internet connection."); };
+  el.src = `https://itunes.apple.com/lookup?id=${s.id}&country=US&callback=${cb}`;
+  document.head.appendChild(el);
+}
+function chime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((hz, k) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t0 = now + k * 0.13;
+      o.frequency.value = hz;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.7);
+      o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + 0.75);
+    });
+    setTimeout(() => ctx.close(), 1800);
+  } catch (e) {}
+}
+function checkPreviews() {
+  const el = $("#netStatus"), probe = new Audio();
+  if (!SONGS.length) { el.textContent = "No songs loaded. Run build_game.py."; el.classList.add("bad"); return; }
+  probe.preload = "metadata";
+  probe.onloadedmetadata = () => { el.textContent = `Song previews are loading fine. ${TOTAL} songs ready.`; el.classList.remove("bad"); };
+  probe.onerror = () => { el.textContent = "Can't reach Apple's song previews. Check the internet connection, then reload."; el.classList.add("bad"); };
+  probe.src = SONGS[0].p;
+}
+
+/* ---------- actions ---------- */
+function goto(fn) { stop(); fn(); commit(); }
+function startGame() { stop(); S = { ...fresh(S.teams), lobby: false, started: true }; keepAwake(); commit(); }
+function next() {
+  goto(() => {
+    if (S.view === "intro") { S.view = "play"; S.i = 0; return; }
+    if (S.view !== "play") return;
+    if (S.i < ROUNDS[S.r].songs.length - 1) S.i++;
+    else if (S.r < ROUNDS.length - 1) { S.r++; S.i = 0; S.view = "intro"; }
+    else S.view = "final";
+  });
+}
+function prev() {
+  goto(() => {
+    if (S.view === "play") { if (S.i > 0) S.i--; else S.view = "intro"; }
+    else if (S.view === "intro") { if (S.r === 0) return; S.r--; S.i = ROUNDS[S.r].songs.length - 1; S.view = "play"; }
+    else if (S.view === "final") { S.r = ROUNDS.length - 1; S.i = ROUNDS[S.r].songs.length - 1; S.view = "play"; }
+  });
+}
+function clip(n) {
+  const f = F();
+  if (!f.revealed && n > f.level) { f.level = n; save(); render(); }
+  play(CLIPS[n - 1], n);
+}
+function toggleSpace() {
+  const f = F();
+  if (!audio.paused) return stop();
+  if (f.revealed) return next();
+  clip(Math.max(1, f.level));
+}
+function reveal() { const f = F(); if (f.revealed) return; f.revealed = true; commit(); play(null, 0); }
+function giveSong(k) {
+  if (k >= S.teams.length) return;
+  const f = F();
+  if (f.song && f.song.team === k) f.song = null; else { f.song = { team: k, pts: worth(f) }; bumpK = k; }
+  commit();
+}
+function giveArtist(k) {
+  if (k >= S.teams.length) return;
+  const f = F();
+  if (f.artist === k) f.artist = null; else { f.artist = k; bumpK = k; }
+  commit();
+}
+function removeTeam(k) {
+  S.teams.splice(k, 1);
+  for (const f of Object.values(S.songs)) {
+    if (f.song) { if (f.song.team === k) f.song = null; else if (f.song.team > k) f.song.team--; }
+    if (f.artist != null) { if (f.artist === k) f.artist = null; else if (f.artist > k) f.artist--; }
+  }
+  commit();
+}
+
+/* ---------- views ---------- */
+function render() {
+  const v = S.lobby || !S.started ? "lobby" : S.view;
+  for (const id of ["lobby", "intro", "play", "final"]) $("#" + id).hidden = id !== v;
+  const R = ROUNDS[S.r] || ROUNDS[0];
+  document.documentElement.style.setProperty("--label", v === "lobby" ? "var(--d2)" : R.color);
+  ({ lobby: renderLobby, intro: renderIntro, play: renderPlay, final: renderFinal })[v]();
+}
+
+function renderLobby() {
+  $("#tagline").textContent = `Volume three: all-new songs, the same 1-second clips from mid-song. ${TOTAL} songs from the 1970s to now, one decade per round.`;
+  $("#teamList").innerHTML = S.teams.map((n, k) => `
+    <div class="trow" style="--c:${COLORS[k]}">
+      <span class="sw"></span>
+      <label class="sr" for="team-${k}">Team ${k + 1} name</label>
+      <input id="team-${k}" data-k="${k}" maxlength="24" value="${esc(n)}" placeholder="Team ${k + 1}">
+      <button class="btn small" data-act="rm" data-k="${k}" ${S.teams.length <= 2 ? "disabled" : ""} aria-label="Remove ${esc(teamName(k))}">Remove</button>
+    </div>`).join("");
+  $("#addTeam").disabled = S.teams.length >= 4;
+  const where = S.view === "final" ? "Back to the final scores"
+    : S.view === "intro" ? `Resume · ${ROUNDS[S.r].name}` : `Resume · ${ROUNDS[S.r].name}, song ${S.i + 1}`;
+  $("#lobbyActions").innerHTML = S.started
+    ? `<button class="btn primary" data-act="resume">${where}</button><button class="btn" data-act="new">New game</button>`
+    : `<button class="btn primary" data-act="start">Start the music</button>`;
+}
+
+function chipsHTML(withScores) {
+  const sc = scores();
+  return S.teams.map((_, k) => `<span class="chip" style="--c:${COLORS[k]}"><span class="sw"></span>${esc(teamName(k))}${withScores ? ` <b>${sc[k]}</b>` : ""}</span>`).join("");
+}
+
+function renderIntro() {
+  const R = ROUNDS[S.r];
+  $("#iNum").textContent = `Round ${S.r + 1} of ${ROUNDS.length}`;
+  $("#iName").textContent = R.name;
+  $("#iBlurb").textContent = `${R.blurb} ${R.songs.length} songs.`;
+  $("#iChips").innerHTML = chipsHTML(S.r > 0);
+  $("#iBack").hidden = S.r === 0;
+  $("#iGo").textContent = `Drop the needle on ${R.name} →`;
+  const nx = R.songs[0]; if (nx && pre.src !== nx.p) pre.src = nx.p;
+}
+
+function renderClips() {
+  const f = F(), w = worth(f);
+  $("#pPrize").textContent = f.revealed ? "Answer revealed" : `Song: ${w} point${w > 1 ? "s" : ""} · Artist: +1`;
+  $("#pClips").innerHTML = CLIPS.map((sec, n) => {
+    const lvl = n + 1, unlocked = f.level >= lvl, on = playingLevel === lvl && !audio.paused;
+    const sub = on ? "playing…" : unlocked ? "play again" : lvl === 1 ? "worth 3" : f.revealed ? "" : `drops to ${4 - lvl}`;
+    return `<button class="clip${unlocked ? " unlocked" : ""}${on ? " on" : ""}" data-act="clip" data-n="${lvl}"
+      aria-label="Play ${sec} seconds${unlocked || lvl === 1 ? "" : `, lowers the prize to ${4 - lvl}`}"><b>▶ ${sec} sec</b><span>${sub}</span></button>`;
+  }).join("");
+  const full = $("#bFull");
+  full.hidden = !f.revealed;
+  full.textContent = !audio.paused && playingLevel === 0 ? "■ Stop" : "▶ Play the 30-second preview";
+  paintProgress();
+}
+
+function renderPlay() {
+  const R = ROUNDS[S.r], s = cur(), f = F(), id = fid(S.r, S.i);
+  const isNew = id !== lastId, justRevealed = f.revealed && (isNew || !lastRevealed);
+  if (isNew) { setStatus(""); $("#ring").style.strokeDasharray = "0 100"; }
+
+  $("#pWhere").innerHTML = `<span class="eyebrow">Round ${S.r + 1} of ${ROUNDS.length}</span><span class="show">${R.name}</span>`;
+  $("#pDots").innerHTML = R.songs.map((_, i) => {
+    const g = S.songs[fid(S.r, i)], cls = ["dot"];
+    let style = "";
+    if (g && g.song) { cls.push("won"); style = ` style="--c:${COLORS[g.song.team]}"`; }
+    else if (g && g.revealed) cls.push("seen");
+    if (i === S.i) cls.push("now");
+    return `<button class="${cls.join(" ")}"${style} data-act="jump" data-i="${i}" aria-label="Song ${i + 1}${i === S.i ? ", playing now" : ""}"></button>`;
+  }).join("");
+  $("#pCount").textContent = `Song ${S.i + 1} of ${R.songs.length}`;
+
+  $("#pLabel").innerHTML = f.revealed
+    ? `<img src="${esc(s.art)}" alt="Cover art">`
+    : `<span class="lbl-dec">${R.short}</span><span class="lbl-sub">Track ${S.i + 1}</span>`;
+
+  const card = $("#pCard");
+  card.classList.toggle("flip", justRevealed);
+  card.innerHTML = f.revealed
+    ? `<h2>${esc(s.t)}</h2><p class="artist">${esc(s.a)}</p><p class="meta">${s.y}</p>`
+    : `<dl><dt>Song</dt><dd>? ? ?</dd><dt>Artist</dt><dd>? ? ?</dd></dl>`;
+
+  $("#bReveal").disabled = f.revealed;
+  $("#bReveal").classList.toggle("primary", !f.revealed && f.level > 0);
+  const last = S.i === R.songs.length - 1;
+  $("#bNext").textContent = last ? (S.r === ROUNDS.length - 1 ? "Final scores →" : "Next decade →") : "Next song →";
+  $("#bNext").classList.toggle("primary", f.revealed);
+  renderClips();
+
+  const sc = scores(), w = worth(f);
+  $("#pTeams").innerHTML = S.teams.map((_, k) => {
+    const nm = esc(teamName(k)), gotSong = !!(f.song && f.song.team === k), gotArtist = f.artist === k;
+    const pts = gotSong ? f.song.pts : w;
+    return `<div class="team${bumpK === k ? " bump" : ""}" style="--c:${COLORS[k]}">
+      <span class="sw"></span><span class="nm">${nm}</span><span class="sc">${sc[k]}</span>
+      <button class="give" data-act="song" data-k="${k}" aria-pressed="${gotSong}"
+        aria-label="${gotSong ? `Take back the song points from ${nm}` : `Give ${pts} song points to ${nm}`}">${gotSong ? "✓ " : ""}+${pts} song</button>
+      <button class="give" data-act="artist" data-k="${k}" aria-pressed="${gotArtist}"
+        aria-label="${gotArtist ? `Take back the artist point from ${nm}` : `Give the artist point to ${nm}`}">${gotArtist ? "✓ " : ""}+1 artist</button>
+    </div>`;
+  }).join("");
+  bumpK = -1;
+  lastId = id; lastRevealed = f.revealed;
+
+  const nx = R.songs[S.i + 1] || (ROUNDS[S.r + 1] && ROUNDS[S.r + 1].songs[0]);
+  if (nx && pre.src !== nx.p) pre.src = nx.p;
+}
+
+function renderFinal() {
+  const sc = scores(), top = Math.max(...sc), winners = S.teams.map((_, k) => k).filter(k => sc[k] === top);
+  const h = $("#fWinner");
+  if (top === 0) { $("#fEyebrow").textContent = "That's the last song"; h.textContent = "Nobody scored!"; h.style.removeProperty("--c"); }
+  else if (winners.length > 1) { $("#fEyebrow").textContent = `Tied at ${top} points`; h.textContent = "It's a tie!"; h.style.removeProperty("--c"); }
+  else { $("#fEyebrow").textContent = "Top of the charts"; h.textContent = teamName(winners[0]); h.style.setProperty("--c", COLORS[winners[0]]); }
+  $("#fBoard").innerHTML = S.teams.map((_, k) => k).sort((a, b) => sc[b] - sc[a]).map(k =>
+    `<div class="chip" style="--c:${COLORS[k]}"><span><span class="sw"></span>${esc(teamName(k))}</span><b>${sc[k]}</b></div>`).join("");
+  const dot = (k, what) => `<span class="sw" style="--c:${k != null && k >= 0 ? COLORS[k] : "var(--line)"}" title="${what}: ${k != null && k >= 0 ? esc(teamName(k)) : "nobody"}"></span>`;
+  $("#fCredits").innerHTML = ROUNDS.map((R, r) => `<div style="--c:${R.color}"><h3>${R.name}</h3><ol>${R.songs.map((s, i) => {
+    const g = S.songs[fid(r, i)] || {};
+    return `<li><span class="pair">${dot(g.song ? g.song.team : -1, "Song")}${dot(g.artist, "Artist")}</span><span>${esc(s.t)}<small>${esc(s.a)} · ${s.y}</small></span></li>`;
+  }).join("")}</ol></div>`).join("");
+}
+
+/* ---------- screen helpers ---------- */
+let lock = null;
+async function keepAwake() {
+  try { if ("wakeLock" in navigator && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S && S.started && !S.lobby) keepAwake(); });
+function toggleFs() {
+  try {
+    const d = document, p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+}
+
+/* ---------- input ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b || b.disabled) return;
+  if (e.detail > 0) b.blur(); // mouse clicks shouldn't leave focus where Space would re-press the button
+  const k = +b.dataset.k;
+  switch (b.dataset.act) {
+    case "start": return startGame();
+    case "resume": S.lobby = false; keepAwake(); return commit();
+    case "new":
+      if (armedReset) { clearTimeout(armedReset); armedReset = null; return startGame(); }
+      b.textContent = "Tap again to clear the scores"; b.classList.add("warn");
+      armedReset = setTimeout(() => { armedReset = null; if (S.lobby) renderLobby(); }, 3500);
+      return;
+    case "add": if (S.teams.length < 4) { S.teams.push(`Team ${S.teams.length + 1}`); commit(); } return;
+    case "rm": if (S.teams.length > 2) removeTeam(k); return;
+    case "lobby": stop(); S.lobby = true; return commit();
+    case "fs": return toggleFs();
+    case "chime": return chime();
+    case "next": return next();
+    case "prev": return prev();
+    case "clip": return clip(+b.dataset.n);
+    case "reveal": return reveal();
+    case "full": return !audio.paused && playingLevel === 0 ? stop() : play(null, 0);
+    case "song": return giveSong(k);
+    case "artist": return giveArtist(k);
+    case "jump": return goto(() => { S.i = +b.dataset.i; });
+    case "again": stop(); S = { ...fresh(S.teams), lobby: false, started: true }; return commit();
+  }
+});
+document.addEventListener("input", e => {
+  if (!e.target.matches("#teamList input")) return;
+  S.teams[+e.target.dataset.k] = e.target.value;
+  save();
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const v = S.lobby || !S.started ? "lobby" : S.view, key = e.key, onBtn = !!e.target.closest("button");
+  if (key === "f" || key === "F") return toggleFs();
+  if (v === "play") {
+    const digit = /^Digit([1-4])$/.exec(e.code);
+    if (digit) return e.shiftKey ? giveArtist(+digit[1] - 1) : giveSong(+digit[1] - 1);
+    if (key === "l" || key === "L") { const f = F(); return clip(Math.min(CLIPS.length, f.level + 1)); }
+    if (key === "r" || key === "R") return reveal();
+    if (key === "ArrowRight" || key === "n" || key === "N") return next();
+    if (key === "ArrowLeft") return prev();
+    if ((key === " " || key === "Enter") && !onBtn) { e.preventDefault(); toggleSpace(); }
+  } else if (v === "intro") {
+    if (key === "ArrowRight" || ((key === " " || key === "Enter") && !onBtn)) { e.preventDefault(); next(); }
+    else if (key === "ArrowLeft") prev();
+  } else if (v === "final" && key === "ArrowLeft") prev();
+});
+
+/* ---------- boot ---------- */
+if (/\/games\/[^/]+\/?(index\.html)?$/.test(location.pathname)) document.querySelector(".hub-link").hidden = false;
+if (!document.fullscreenEnabled) $("#fsBtn").hidden = true;
+S = loadSaved() || fresh();
+render();
+checkPreviews();
+</script>
+</body>
+</html>
