@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StatefulSplats: From Pixels to Pose for 3D Gaussian Splatting Change Detection</title>
+  <meta name="robots" content="noindex"><!-- STAGING: remove on arXiv day -->
+
+  <meta name="description" content="StatefulSplats finds what changed in a 3D Gaussian Splatting scene, estimates where each changed object went in 3D, and edits the splat to match: from pixels to pose.">
+  <meta property="og:title" content="StatefulSplats: From Pixels to Pose">
+  <meta property="og:description" content="Change detection that knows what moved, what opened, and where things are now, from photos alone.">
+  <meta property="og:image" content="static/posters/hero.jpg">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="logo" href="#top">Stateful<span>Splats</span></a>
+  <div class="topbar-r"><a href="#bibtex">Citation</a>
+    <button class="theme" type="button" aria-label="Switch light or dark mode">&#9790;</button></div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="cards cards-l" aria-hidden="true">
+    <img src="static/images/card_printing_area_1.jpg" alt="" style="--r:-3deg">
+    <img src="static/images/card_cantina_g.jpg" alt="" style="--r:2deg">
+  </div>
+  <div class="hero-center">
+    <h1>Stateful<span>Splats</span></h1>
+    <p class="subtitle">From Pixels to Pose for 3D Gaussian Splatting Change Detection</p>
+    <p class="sota"><b>State-of-the-art F1</b> on PASLCD and SceneDiff change detection</p>
+    <div class="stats">
+      <div><b>0.912</b><span>PASLCD F1</span></div>
+      <div><b>0.746</b><span>SceneDiff F1</span></div>
+      <div><b>3.0%</b><span>depth error</span></div>
+      <div><b>16/20</b><span>robot changes</span></div>
+    </div>
+    <p class="authors">
+      <span><a class="author" href="https://peasant98.github.io" target="_blank" rel="noopener">Matthew <span class="ln">Strong</span></a><sup>1,2</sup></span>
+      <span><a class="author" href="https://www.linkedin.com/in/jamesbrn/" target="_blank" rel="noopener">James <span class="ln">Brown</span></a><sup>2</sup></span>
+      <span><a class="author" href="https://www.linkedin.com/in/john-paul-francis/" target="_blank" rel="noopener">John Paul <span class="ln">Francis</span></a><sup>2</sup></span>
+    </p>
+    <p class="affils"><span><sup>1</sup>Stanford University</span><span><sup>2</sup>Schemata Inc.</span></p>
+    <div class="buttons">
+      <a class="pill disabled" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>arXiv (soon)</a>
+      <a class="pill disabled" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Code (soon)</a>
+      <a class="pill" href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg>Videos</a>
+      <a class="pill" href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-4-2-4-5zm7 0h4v4h-3c0 2 1 3 3 3v2c-3 0-4-2-4-5z" fill="currentColor"/></svg>BibTeX</a>
+    </div>
+  </div>
+  <div class="cards cards-r" aria-hidden="true">
+    <img src="static/images/card_meeting_room_2.jpg" alt="" style="--r:3deg">
+    <img src="static/images/card_lunch_room_2.jpg" alt="" style="--r:-2deg">
+  </div>
+</header>
+
+<nav class="sections" aria-label="Sections">
+  <a href="#overview">Overview</a><a href="#objects">Pixels to objects</a><a href="#method">Method</a>
+  <a href="#detection">Change detection</a><a href="#transitions">State transitions</a><a href="#update">Updating the splat</a>
+  <a href="#robot">Robot</a><a href="#bibtex">Citation</a>
+</nav>
+
+<main>
+
+<section class="wrap" id="overview">
+  <h2 class="two-tone">Pixels in,<br><span>objects out.</span></h2>
+  <p class="section-lead">A robot comes back to a room it mapped last week. Some things moved, a cupboard is open, a box is gone.
+    Change detection usually answers with a mask of <em>which pixels</em> changed. StatefulSplats answers with
+    <strong>what changed, where each object is now, and an updated 3D scene</strong>, from a handful of new photos.</p>
+  <figure class="card-media"><video class="lazy" autoplay muted loop playsinline preload="none" poster="static/posters/hero.jpg"
+    data-src="static/videos/hero.mp4"></video></figure>
+  <p class="caption">Every change is found as a 3D object in the splat, and the splat is edited in place: here the doors turn on fitted hinges.</p>
+</section>
+
+<section class="wrap" id="objects">
+  <h2>From pixels to objects</h2>
+  <p class="section-lead">Drag the handle. Left: the scene before, with each changed object tinted where it <em>was</em>.
+    Right: our updated splat, with each object where it <em>is now</em>. The tint is rendered from the segmented splat itself,
+    so it stays on the object from every viewpoint.</p>
+  <div class="tabs" role="tablist" data-target="ba">
+    <button role="tab" aria-selected="true" data-scene="printing_area_1">Printing area 1</button>
+    <button role="tab" data-scene="cantina_g">Cantina</button>
+    <button role="tab" data-scene="meeting_room_2">Meeting room 2</button>
+    <button role="tab" data-scene="lunch_room_2">Lunch room 2</button>
+  </div>
+  <div class="ba" id="ba" data-scene="printing_area_1">
+    <video class="ba-before" muted loop playsinline preload="none"></video>
+    <video class="ba-after" muted loop playsinline preload="none"></video>
+    <span class="tag tag-l">Before<span class="long">: where things were</span></span>
+    <span class="tag tag-r">Our update<span class="long">: where things are now</span></span>
+    <div class="ba-handle" role="slider" tabindex="0" aria-label="Before / after divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+  </div>
+  <div class="legend">
+    <span><i style="--c:#e0218a"></i>removed</span><span><i style="--c:#1e7f8c"></i>moved</span>
+    <span><i style="--c:#c79100"></i>door / drawer</span><span><i style="--c:#5fa72b"></i>replaced</span>
+    <span><i style="--c:#2a73d9"></i>new</span>
+  </div>
+</section>
+
+<section class="wrap" id="method">
+  <h2>How it works</h2>
+  <p class="section-lead">One fixed protocol for every scene and benchmark: same prompts, same steps, no per-scene tuning.</p>
+  <ol class="steps">
+    <li><b>Localize</b><span>Each new photo is placed inside the old splat (XFeat keypoints + PnP), and the splat is rendered from the same pose.</span></li>
+    <li><b>Judge</b><span>A vision-language agent compares each render with its photo and boxes every change: moved, removed, added, replaced, or a door or drawer that turned.</span></li>
+    <li><b>Masks</b><span>On zoomed-in crops it picks SAM2 mask candidates for each change, giving tight object masks instead of leaky pixel differences.</span></li>
+    <li><b>Edit in 3D</b><span>Masks are lifted to splat objects: a rigid pose for each moved object, a fitted hinge or slide for each moving part, a swap for each replacement.</span></li>
+  </ol>
+  <figure class="figure scroll-x">
+    <img src="static/images/method_architecture.png" alt="Method overview: inputs, 2D change detection with a two-stage VLM judge, objects in 3D, re-pose and swap, outputs" loading="lazy">
+  </figure>
+  <p class="swipe-hint">Swipe to see the whole figure.</p>
+</section>
+
+<section class="wrap" id="detection">
+  <h2>Change detection</h2>
+  <p class="section-lead">Our masks are tighter and miss less: green is correct, red is extra, blue is missed.</p>
+  <div class="tabs" role="tablist" data-target="det">
+    <button role="tab" aria-selected="true" data-img="detect_cantina_2">PASLCD: Cantina 2</button>
+    <button role="tab" data-img="detect_lunch_room_1">PASLCD: Lunch room 1</button>
+    <button role="tab" data-img="detect_scenediff">SceneDiff</button>
+  </div>
+  <figure class="figure framed scroll-x"><img id="det" src="static/images/detect_cantina_2.jpg" alt="Change detection comparison" loading="lazy"></figure>
+  <p class="swipe-hint">Swipe to see all six panels.</p>
+
+  <div class="results">
+    <div class="bars" aria-label="F1 on PASLCD, higher is better">
+      <h3>PASLCD, F1 (20 instances)</h3>
+      <div class="bar" style="--v:.611"><span>GeSCD</span><b>0.611</b></div>
+      <div class="bar" style="--v:.716"><span>O-SCD++</span><b>0.716</b></div>
+      <div class="bar" style="--v:.789"><span>Online Bayesian SCD</span><b>0.789</b></div>
+      <div class="bar" style="--v:.846"><span>GS-Pool (joint)</span><b>0.846</b></div>
+      <div class="bar ours" style="--v:.912"><span>StatefulSplats</span><b>0.912</b></div>
+    </div>
+    <div class="bars" aria-label="F1 on SceneDiff, higher is better">
+      <h3>SceneDiff, F1 (17 pairs)</h3>
+      <div class="bar" style="--v:.533"><span>Best baseline</span><b>0.533</b></div>
+      <div class="bar ours" style="--v:.746"><span>StatefulSplats</span><b>0.746</b></div>
+      <p class="note">IoU: 0.846 vs 0.751 on PASLCD, 0.701 vs 0.470 on SceneDiff.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="transitions">
+  <h2>A 3D state transition</h2>
+  <p class="section-lead">The edit is applied to the original splat instead of retraining it. Doors turn on fitted hinges,
+    drawers slide, objects move to their new poses, all estimated from photos alone, without depth sensors.
+    Each clip starts at the old splat and ends at our edit; the motion in between is interpolated for illustration.</p>
+  <div class="grid2">
+    <figure class="clip"><video class="lazy" autoplay muted loop playsinline preload="none" poster="static/posters/transition_printing_area_1.jpg" data-src="static/videos/transition_printing_area_1.mp4"></video><figcaption><b>Printing area 1</b>: 5 removed, 3 moved, 2 doors, 1 replaced, new objects added</figcaption></figure>
+    <figure class="clip"><video class="lazy" autoplay muted loop playsinline preload="none" poster="static/posters/transition_cantina_g.jpg" data-src="static/videos/transition_cantina_g.mp4"></video><figcaption><b>Cantina</b>: 2 removed, 3 moved, 3 doors or drawers, 5 replaced, new objects added</figcaption></figure>
+    <figure class="clip"><video class="lazy" autoplay muted loop playsinline preload="none" poster="static/posters/transition_lunch_room_2.jpg" data-src="static/videos/transition_lunch_room_2.mp4"></video><figcaption><b>Lunch room 2</b>: 3 removed, 1 moved, 1 door or drawer, new objects added</figcaption></figure>
+    <figure class="clip"><video class="lazy" autoplay muted loop playsinline preload="none" poster="static/posters/transition_cantina_2.jpg" data-src="static/videos/transition_cantina_2.mp4"></video><figcaption><b>Cantina 2</b>: 3 removed, 2 moved, 3 doors or drawers, 5 replaced, new objects added</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="update">
+  <h2>Updating the splat</h2>
+  <p class="section-lead">Removed objects leave holes; we fit the surface behind them and fill it. Replaced and new objects are
+    rebuilt from the new photos and placed in 3D. On the changed pixels, PSNR rises from 9.4 to 14.8 dB and depth error falls from 9.6% to 3.0%.</p>
+  <div class="tabs" role="tablist" data-target="upd">
+    <button role="tab" aria-selected="true" data-video="update_porch_1">Porch 1: replaced object</button>
+    <button role="tab" data-video="update_porch_2">Porch 2: stool removed, hole filled</button>
+    <button role="tab" data-video="update_pots">Pots: new pot added</button>
+  </div>
+  <figure class="clip wide"><video id="upd" class="lazy" autoplay muted loop playsinline preload="none" poster="static/posters/update_porch_1.jpg" data-src="static/videos/update_porch_1.mp4"></video></figure>
+
+  <h3 class="sub">Editing beats re-optimizing</h3>
+  <p class="section-lead">O-SCD refits the whole splat to the new photos. That improves appearance but hurts geometry: over all
+    20 PASLCD instances, depth error on the changed pixels is 4.5% for O-SCD's update and 3.0% for our edit.</p>
+  <div class="tabs" role="tablist" data-target="osc">
+    <button role="tab" aria-selected="true" data-img="vs_oscd_cantina_1">Cantina 1</button>
+    <button role="tab" data-img="vs_oscd_printing_area_1">Printing area 1</button>
+  </div>
+  <figure class="figure framed scroll-x"><img id="osc" src="static/images/vs_oscd_cantina_1.jpg" alt="Our edit vs O-SCD's re-optimized splat, with depth error maps" loading="lazy"></figure>
+  <p class="swipe-hint">Swipe to see all six panels.</p>
+</section>
+
+<section class="wrap" id="robot">
+  <h2>A robot acts on the update</h2>
+  <p class="section-lead">The updated scene is a plan a robot can execute. A simulated mobile Franka Panda drives into each scene,
+    rendered in the splat, and makes the changes, nearest first. Across 8 scenes it completes 16 of the 20 changes its skills cover,
+    each within 1.8 cm or 5&deg; of the state we fitted.</p>
+  <figure class="clip wide"><video class="lazy" autoplay muted loop playsinline preload="none" poster="static/posters/robot.jpg" data-src="static/videos/robot.mp4"></video>
+    <figcaption>Printing area 1: two objects moved and both doors closed (simulation, 7&times; speed)</figcaption></figure>
+</section>
+
+<section class="wrap" id="video">
+  <h2>Pipeline at a glance</h2>
+  <figure class="figure narrow"><img src="static/images/splash.png" alt="Pipeline: PRE splat and POST images, localize, VLM judge, updated scene with change masks, object motion and robot" loading="lazy"></figure>
+</section>
+
+<section class="wrap" id="abstract">
+  <h2>Abstract</h2>
+  <p class="abstract">3D change detection is traditionally presented as a binary masking problem where a set of &ldquo;pre-change&rdquo;
+    images is compared to a set of &ldquo;post-change&rdquo; images in order to visually detect 2D object-level discrepancies across a
+    changed 3D scene. Given recent step changes in vision foundation models, agentic reasoning, and 3D Gaussian Splatting capabilities,
+    we propose an extension of traditional change detection methods to also estimate a changed object's 4D rigid-body pose from
+    significantly improved 2D object masks. Our method achieves SOTA across multiple change detection datasets, while also estimating
+    multi-object 4D pose-estimation results without depth sensors, in order to deliver object-level edits that are competitive with the
+    post-change ground truth reconstruction. Finally, we perform a proof-of-concept robot demonstration to move objects from one pose to
+    another. Our method presents a paradigm shift for change detection to agentic, object-aware methods, improving its accuracy while
+    also demonstrating its potential within the broader domain of dynamic scene reconstruction and understanding.</p>
+</section>
+
+<section class="wrap" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib"><button class="copy" type="button">Copy</button><pre><code>@article{strong2026statefulsplats,
+  title   = {StatefulSplats: From Pixels to Pose for 3D Gaussian Splatting Change Detection},
+  author  = {Strong, Matthew and Brown, James and Francis, John Paul},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre></div>
+</section>
+
+</main>
+
+<footer class="wrap footer">
+  <p>All videos on this page are rendered from our splats.</p>
+</footer>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>
