@@ -198,6 +198,11 @@ defaults:
       path: "viz"
     values:
       sitemap: false
+  # /statefulsplats/: unlisted project page until the paper is on arXiv (page also sets noindex)
+  - scope:
+      path: "statefulsplats"
+    values:
+      sitemap: false
   # _posts
   - scope:
       path: ""
