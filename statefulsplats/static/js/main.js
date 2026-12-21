@@ -18,6 +18,27 @@
   }, { rootMargin: "200px" });
   document.querySelectorAll("video.lazy").forEach((v) => io.observe(v));
 
+  // ---- opening teaser: highlight the step on screen (start times in s, matched to scripts/make_teaser.sh) ----
+  const TEASER_STEPS = [0, 3.0, 5.9, 9.7];
+  const teaser = document.getElementById("teaser");
+  const steps = document.querySelectorAll(".teaser-steps li");
+  const pause = document.querySelector(".teaser-pause");
+  function showStep() {
+    const t = teaser.currentTime, n = TEASER_STEPS.length;
+    steps.forEach((li, i) => {
+      const a = TEASER_STEPS[i], b = i + 1 < n ? TEASER_STEPS[i + 1] : teaser.duration || a + 6;
+      li.classList.toggle("on", t >= a && t < b);
+      li.style.setProperty("--p", Math.max(0, Math.min(1, (t - a) / (b - a))).toFixed(3));
+    });
+    if (!teaser.paused) requestAnimationFrame(showStep);
+  }
+  teaser.addEventListener("play", () => { pause.classList.remove("paused"); pause.setAttribute("aria-label", "Pause video"); showStep(); });
+  teaser.addEventListener("pause", () => { pause.classList.add("paused"); pause.setAttribute("aria-label", "Play video"); });
+  pause.addEventListener("click", () => (teaser.paused ? teaser.play() : teaser.pause()));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) teaser.pause();
+  teaser.play().catch(() => teaser.dispatchEvent(new Event("pause")));
+  showStep();
+
   // ---- before / after video slider ----
   const ba = document.getElementById("ba");
   const before = ba.querySelector(".ba-before");
