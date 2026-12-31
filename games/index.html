@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Game Night, November 9</title>
-<meta name="description" content="Three party games for the TV: Emoji Box Office, Needle Drop and Best Experts.">
+<title>Game Night</title>
+<meta name="description" content="Six party games for the TV: Unwrapped, One in a Crore, Needle Drop World, Needle Drop, Emoji Box Office and Best Experts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Limelight&family=Rozha+One&family=Yatra+One&family=Shrikhand&display=swap">
 <style>
-/* Layout: a dark living room with three game boxes on the shelf. Each card wears its own game's identity (velvet cinema,
+/* Layout: a dark living room with the game boxes on three shelves: holiday, music, movies. Each card wears its own game's identity (velvet cinema,
    night record deck, studio panel) so the hub previews what you'll get; the hub itself stays neutral. Single dark theme. */
 :root {
   --room: #121118;
@@ -44,9 +44,10 @@ body { background: var(--room); color: var(--text); font-family: var(--f-body); 
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
 header { display: grid; gap: 12px; max-width: 760px; }
-.date { display: block; font-size: .42em; letter-spacing: 0; color: var(--ebo-gold); margin-top: .25em; }
 h1 { font-family: var(--f-hub); font-weight: 800; font-size: clamp(3rem, 9vw, 5.6rem); line-height: .95; letter-spacing: -.02em; margin: 0; }
 .lede { font-size: clamp(1.1rem, 2.4vw, 1.3rem); margin: 0; color: var(--muted); max-width: 52ch; }
+.group > h2 { font-family: var(--f-hub); font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.1rem); line-height: 1.1; letter-spacing: -.01em; margin: 0; }
+.group > p { margin: 4px 0 16px; color: var(--muted); }
 .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: clamp(16px, 2.4vw, 24px); }
 .game {
   display: grid; grid-template-rows: auto 1fr auto; gap: 18px; text-decoration: none; border-radius: 22px; padding: 22px;
@@ -115,11 +116,14 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
 <body>
 <main class="wrap">
   <header>
-    <h1>Game Night <span class="date">November 9</span></h1>
-    <p class="lede">Party games for the TV. One person hosts from a laptop, and everyone else shouts answers from the couch. Each game has an all-new v3, the harder v2 and the original.</p>
+    <h1>Game Night</h1>
+    <p class="lede">Party games for the TV. One person hosts from a laptop, and everyone else shouts answers from the couch.</p>
   </header>
 
-  <section class="games" aria-label="Games">
+  <section class="group" aria-labelledby="holiday">
+    <h2 id="holiday">Holiday party</h2>
+    <p>New this year. Two teams, a TV and one host.</p>
+    <div class="games">
     <div class="game un">
       <div class="art" aria-hidden="true"><i style="--p:#5a2a8c;--r:#ffc93c"></i><i style="--p:#cf1f68;--r:#ffd76a"></i><i style="--p:#1668b3;--r:#bfe9ff"></i><i style="--p:#1b7a4b;--r:#fff3dc"></i><i style="--p:#d8412f;--r:#fff3dc"></i><i style="--p:#1d1a1f;--r:#e0202f"></i><i style="--p:#8f6236;--r:#f1dcb4"></i><i style="--p:#d97a00;--r:#7c0f2c"></i></div>
       <div>
@@ -138,15 +142,13 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
       </div>
       <div class="actions"><a class="play" href="one-in-a-crore/">Play →</a></div>
     </div>
-    <div class="game ebo">
-      <div class="art" aria-hidden="true"><div class="drape"></div><div class="screen">🦁👑🐗🐒</div><div class="drape"></div></div>
-      <div>
-        <h2>Emoji Box Office</h2>
-        <p class="what">Guess the American movie from the emojis. Each hint lowers the prize.</p>
-        <p class="facts">Teams · 40 movies, or 36 harder ones in v2 and v3 · v3: blockbuster scenes, titles spelled out, Best Picture winners · about 40 minutes</p>
-      </div>
-      <div class="actions"><a class="play" href="emoji-box-office-v3/">Play v3, all new →</a><a class="play alt" href="emoji-box-office-v2/">v2</a><a class="play alt" href="emoji-box-office/">Original</a></div>
     </div>
+  </section>
+
+  <section class="group" aria-labelledby="music">
+    <h2 id="music">Name that song</h2>
+    <p>Turn the speakers up.</p>
+    <div class="games">
     <div class="game nd">
       <div class="art" aria-hidden="true"><div class="record"></div></div>
       <div>
@@ -165,6 +167,22 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
       </div>
       <div class="actions"><a class="play" href="needle-drop-v3/">Play v3, all new →</a><a class="play alt" href="needle-drop-v2/">v2</a><a class="play alt" href="needle-drop/">Original</a><a class="play alt" href="needle-drop-strokes/">The Strokes edition</a></div>
     </div>
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="movies">
+    <h2 id="movies">Movies and specialties</h2>
+    <p>Start with v3, the newest questions. The original is the easiest.</p>
+    <div class="games">
+    <div class="game ebo">
+      <div class="art" aria-hidden="true"><div class="drape"></div><div class="screen">🦁👑🐗🐒</div><div class="drape"></div></div>
+      <div>
+        <h2>Emoji Box Office</h2>
+        <p class="what">Guess the American movie from the emojis. Each hint lowers the prize.</p>
+        <p class="facts">Teams · 40 movies, or 36 harder ones in v2 and v3 · v3: blockbuster scenes, titles spelled out, Best Picture winners · about 40 minutes</p>
+      </div>
+      <div class="actions"><a class="play" href="emoji-box-office-v3/">Play v3, all new →</a><a class="play alt" href="emoji-box-office-v2/">v2</a><a class="play alt" href="emoji-box-office/">Original</a></div>
+    </div>
     <div class="game be">
       <div class="art" aria-hidden="true">
         <span class="pill" style="--c:var(--be-tennis)">🎾 Tennis</span><span class="pill" style="--c:var(--be-nba)">🏀 NBA</span><span class="pill" style="--c:var(--be-avatar)">🌀 Avatar</span>
@@ -178,12 +196,13 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
       </div>
       <div class="actions"><a class="play" href="best-experts-v3/">Play v3, all new →</a><a class="play alt" href="best-experts-v2/">v2</a><a class="play alt" href="best-experts/">Original</a></div>
     </div>
+    </div>
   </section>
 
   <section class="tips">
     <h2>Before you start</h2>
     <ol>
-      <li><b>Connect the laptop to the TV</b> and open a game. Press <b>F</b> for full screen.</li>
+      <li><b>Connect the laptop to the TV</b> and open a game. Then go full screen with the button in the game.</li>
       <li><b>Name the teams or players</b> on the game's first screen.</li>
       <li><b>For Needle Drop,</b> press "Test the speakers" so the sound comes out of the TV.</li>
       <li><b>Scores save in the browser,</b> so a refresh or a dinner break won't lose your place.</li>

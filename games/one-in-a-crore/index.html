@@ -726,7 +726,7 @@ class Game {
       })),
       h("div", { class: "row" }, h("button", { class: "btn big t1", onclick: () => { this.sound.play("open"); this.go("ready"); } }, begun ? "Keep playing" : "Start"),
         begun && h("button", { class: "btn quiet", onclick: () => { if (confirm("Clear the scores of this game and start again?")) { delete s.play[s.game]; this.go("ready"); } } }, "Start this game over"),
-        Object.values(s.play).some((p) => p.turn || p.log.length) && h("button", { class: "btn quiet", onclick: () => { if (confirm("Clear the scores of every game?")) { s.play = {}; s.game = 0; this.go("lobby"); } } }, "Reset all progress")),
+        Object.values(s.play).some((p) => p.turn || p.log.length) && h("button", { class: "btn quiet", onclick: () => { if (confirm("Clear the scores of every game?")) { s.play = {}; s.game = 0; this.go("lobby"); } } }, "Reset all progress"), h("a", { href: "https://peasant98.github.io/games/" }, "← All games")),
       h("section", { class: "panel" }, h("ol", { class: "steps" }, h("li", {}, "The team calls out an answer and the host types it. Wrong ones cost nothing but time."),
         h("li", {}, "Points run from 10 to 100, mostly by how few people read about the answer on Wikipedia."), h("li", {}, "The other team can then try to go deeper. A rarer answer wins them the difference."))));
   }
