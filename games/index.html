@@ -7,7 +7,7 @@
 <meta name="description" content="Three party games for the TV: Emoji Box Office, Needle Drop and Best Experts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Limelight&family=Rozha+One&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Limelight&family=Rozha+One&family=Yatra+One&family=Shrikhand&display=swap">
 <style>
 /* Layout: a dark living room with three game boxes on the shelf. Each card wears its own game's identity (velvet cinema,
    night record deck, studio panel) so the hub previews what you'll get; the hub itself stays neutral. Single dark theme. */
@@ -24,6 +24,8 @@
   --be-bg: #10132a; --be-teal: #3cc8c0; --be-tennis: #d4ec3a; --be-nba: #f47c2c; --be-friends: #a774e0; --be-80s: #ff4fa8; --be-avatar: #5ab0ff;
   /* Unwrapped */
   --un-bg: #430f2b; --un-gold: #ffd76a;
+  /* One in a Crore */
+  --oc-bg: #10212e; --oc-gold: #ffd873;
   --dark-ink: #14121a;
   --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --f-hub: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
@@ -88,6 +90,14 @@ h1 { font-family: var(--f-hub); font-weight: 800; font-size: clamp(3rem, 9vw, 5.
 .be .art { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 12px; background: #1a1e3c; }
 .pill { padding: .25em .85em; border-radius: 999px; font-weight: 700; color: var(--dark-ink); background: var(--c); }
 
+/* One in a Crore: a stepwell with a lamp near the bottom */
+.oc { background: var(--oc-bg); --accent: var(--oc-gold); }
+.oc h2 { font-family: "Yatra One", Georgia, serif; font-size: clamp(2.1rem, 4.2vw, 2.7rem); }
+.oc .art { display: grid; grid-template-rows: repeat(5, 1fr) 22px; justify-items: center; }
+.oc .art i { width: var(--w); border-top: 6px solid #e0a875; background: conic-gradient(from 135deg at 50% 0, var(--s) 90deg, transparent 0) 0 0 / 34px 100% , #0a1620; }
+.oc .art u { width: 38%; background: #1f9c90; border-radius: 0 0 14px 14px; }
+.oc .art b { position: absolute; left: 50%; bottom: 24px; width: 12px; height: 18px; margin-left: -6px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #ffd873; box-shadow: 0 0 18px 8px #ffb02e99; }
+
 /* Unwrapped: a row of wrapped presents */
 .un { background: var(--un-bg); --accent: var(--un-gold); }
 .un h2 { font-family: "Rozha One", Georgia, serif; font-size: clamp(2.1rem, 4.2vw, 2.7rem); }
@@ -118,6 +128,15 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
         <p class="facts">Two teams, each with its own board · 3 games, 216 questions · LeBron, Indian and American pop culture, AI, fashion, history, Indian culture, sports, Friends · needs internet for the songs</p>
       </div>
       <div class="actions"><a class="play" href="holiday-trivia/">Play →</a></div>
+    </div>
+    <div class="game oc">
+      <div class="art" aria-hidden="true"><i style="--w:92%;--s:#c98a4b"></i><i style="--w:80%;--s:#b0713a"></i><i style="--w:68%;--s:#93562b"></i><i style="--w:56%;--s:#6f3d20"></i><i style="--w:44%;--s:#4b2816"></i><u></u><b></b></div>
+      <div>
+        <h2>One in a Crore</h2>
+        <p class="what">Any right answer scores, and the rarest one scores the most. Name a sweet nobody else would think of.</p>
+        <p class="facts">Two teams · 3 games of 14 questions, about half an hour each · inspired by the daily game Krillion · needs internet for photos and songs</p>
+      </div>
+      <div class="actions"><a class="play" href="one-in-a-crore/">Play →</a></div>
     </div>
     <div class="game ebo">
       <div class="art" aria-hidden="true"><div class="drape"></div><div class="screen">🦁👑🐗🐒</div><div class="drape"></div></div>
