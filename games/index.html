@@ -7,7 +7,7 @@
 <meta name="description" content="Three party games for the TV: Emoji Box Office, Needle Drop and Best Experts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Limelight&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Limelight&family=Rozha+One&family=Shrikhand&display=swap">
 <style>
 /* Layout: a dark living room with three game boxes on the shelf. Each card wears its own game's identity (velvet cinema,
    night record deck, studio panel) so the hub previews what you'll get; the hub itself stays neutral. Single dark theme. */
@@ -22,6 +22,8 @@
   --nd-bg: #0e1316; --nd-pink: #ff5c9d; --nd-vinyl: #09090a; --nd-groove: #1d1d21;
   /* Best Experts */
   --be-bg: #10132a; --be-teal: #3cc8c0; --be-tennis: #d4ec3a; --be-nba: #f47c2c; --be-friends: #a774e0; --be-80s: #ff4fa8; --be-avatar: #5ab0ff;
+  /* Unwrapped */
+  --un-bg: #430f2b; --un-gold: #ffd76a;
   --dark-ink: #14121a;
   --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --f-hub: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
@@ -86,6 +88,12 @@ h1 { font-family: var(--f-hub); font-weight: 800; font-size: clamp(3rem, 9vw, 5.
 .be .art { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 12px; background: #1a1e3c; }
 .pill { padding: .25em .85em; border-radius: 999px; font-weight: 700; color: var(--dark-ink); background: var(--c); }
 
+/* Unwrapped: a row of wrapped presents */
+.un { background: var(--un-bg); --accent: var(--un-gold); }
+.un h2 { font-family: "Rozha One", Georgia, serif; font-size: clamp(2.1rem, 4.2vw, 2.7rem); }
+.un .art { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.un .art i { border-radius: 8px; background: linear-gradient(var(--r), var(--r)) center / 12px 100% no-repeat, linear-gradient(var(--r), var(--r)) center / 100% 12px no-repeat, var(--p); }
+
 .tips { display: grid; gap: 10px; max-width: 760px; }
 .tips h2 { font-family: var(--f-hub); font-weight: 800; font-size: 1.5rem; margin: 0; }
 .tips ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; color: var(--muted); }
@@ -102,6 +110,15 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
   </header>
 
   <section class="games" aria-label="Games">
+    <div class="game un">
+      <div class="art" aria-hidden="true"><i style="--p:#5a2a8c;--r:#ffc93c"></i><i style="--p:#cf1f68;--r:#ffd76a"></i><i style="--p:#1668b3;--r:#bfe9ff"></i><i style="--p:#1b7a4b;--r:#fff3dc"></i><i style="--p:#d8412f;--r:#fff3dc"></i><i style="--p:#1d1a1f;--r:#e0202f"></i><i style="--p:#8f6236;--r:#f1dcb4"></i><i style="--p:#d97a00;--r:#7c0f2c"></i></div>
+      <div>
+        <h2>Unwrapped</h2>
+        <p class="what">Holiday trivia. Every present on the wall hides a question, and every answer comes with a photo or a song.</p>
+        <p class="facts">Two teams, each with its own board · 3 games, 192 questions · LeBron, Indian and American pop culture, AI, fashion, history, Indian culture, sports · needs internet for the songs</p>
+      </div>
+      <div class="actions"><a class="play" href="holiday-trivia/">Play →</a></div>
+    </div>
     <div class="game ebo">
       <div class="art" aria-hidden="true"><div class="drape"></div><div class="screen">🦁👑🐗🐒</div><div class="drape"></div></div>
       <div>
