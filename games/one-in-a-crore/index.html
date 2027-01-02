@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪔%3C/text%3E%3C/svg%3E">
 <title>One in a Crore: Rare Answers Win</title>
-<meta name="description" content="A trivia game for two teams where the rarest right answer scores the most.">
+<meta name="description" content="A trivia game for two teams or a free-for-all where the rarest right answer scores the most.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;700&family=Yatra+One&display=swap">
@@ -54,7 +54,7 @@ a { color: var(--gold); }
 .btn.quiet { background: #ffffff1a; color: var(--cream); }
 .btn.quiet:hover { background: #ffffff2e; }
 .btn.big { font-size: 1.3rem; padding: .9rem 1.9rem; }
-.btn.t1 { background: var(--t1); } .btn.t2 { background: var(--t2); }
+.btn.t1 { background: var(--t1); } .btn.t2 { background: var(--t2); } .btn.p { background: var(--me); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn small { display: block; font-weight: 400; font-size: .75em; }
 kbd { font: 700 .7em var(--f-body); padding: .1em .45em; margin-left: .5em; border-radius: .3em; background: #0000002b; }
@@ -71,6 +71,14 @@ kbd { font: 700 .7em var(--f-body); padding: .1em .45em; margin-left: .5em; bord
 .field span { font-size: .9rem; color: var(--cream-dim); }
 input[type=text], select { width: 100%; padding: .7rem .9rem; border-radius: .6rem; border: 2px solid var(--berry-line); background: var(--berry-deep); }
 .field.t1 input { border-color: var(--t1); } .field.t2 input { border-color: var(--t2); }
+.modes { display: flex; gap: .3rem; padding: .3rem; border-radius: .9rem; background: var(--berry-deep); justify-self: start; }
+.mode { white-space: nowrap; padding: .5rem 1.2rem; border-radius: .65rem; font: 400 1.5rem/1.15 var(--f-display); color: var(--cream-dim); }
+.mode[aria-pressed=true] { background: var(--cream); color: var(--ink); }
+.people { flex: 3 1 22rem; min-width: 0; display: grid; gap: .6rem; } .people .add { display: flex; gap: .5rem; } .people small { color: var(--gold); }
+.people + .field { align-self: start; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; min-height: 2.4rem; }
+.chip { display: inline-flex; align-items: center; gap: .2rem; padding-left: .9rem; border-radius: 2rem; background: var(--me); color: var(--ink); font-weight: 700; }
+.chip button { width: 2.4rem; height: 2.4rem; }
 .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem; }
 .pick { text-align: left; padding: 1rem; border-radius: .8rem; background: var(--berry-deep); border: 2px solid var(--berry-line); }
 .pick b { font: 400 1.6rem/1.1 var(--f-display); display: block; }
@@ -89,12 +97,17 @@ input[type=text], select { width: 100%; padding: .7rem .9rem; border-radius: .6r
 .bump { animation: bump .6s; }
 @keyframes bump { 40% { transform: scale(1.35) rotate(-3deg); } }
 .whose { text-align: center; font: 400 1.7rem/1.1 var(--f-display); }
+.bar.solo { grid-template-columns: minmax(0, 1fr); gap: .5rem; justify-items: center; }
+.folks { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+.folk { display: flex; align-items: baseline; gap: .6rem; padding: .3rem .9rem; border-radius: .7rem; border: 2px solid transparent; background: #00000038; font-weight: 700; }
+.folk b { font: 400 1.5rem/1.1 var(--f-display); color: var(--me); font-variant-numeric: tabular-nums; }
+.folk.on { border-color: var(--me); background: color-mix(in srgb, var(--me) 20%, transparent); }
 .tools { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding-top: .8rem; }
 .tools .btn { padding: .4rem .8rem; font-size: .85rem; }
 
 /* the wall of presents */
 .wall { flex: 1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: auto repeat(var(--rows), minmax(4.2rem, 1fr)); grid-auto-flow: column; gap: .6rem; }
-.cat { padding: .3rem .2rem .4rem; text-align: center; font-weight: 700; font-size: 1.02rem; line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: end; min-width: 0; overflow-wrap: anywhere; }
+.cat { padding: .3rem .2rem .4rem; text-align: center; font-weight: 700; font-size: min(1.02rem, 14.5vw / var(--cols)); line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: end; min-width: 0; overflow-wrap: anywhere; }
 .cat i { font-style: normal; font-size: 1.7rem; line-height: 1.2; }
 .cat small { font-weight: 400; color: var(--gold); }
 .cat .btn { padding: .3rem .7rem; font-size: .8rem; margin-top: .3rem; }
@@ -103,7 +116,7 @@ input[type=text], select { width: 100%; padding: .7rem .9rem; border-radius: .6r
   box-shadow: 0 .3rem 0 #0000004d, inset 0 0 0 1px #ffffff1f; transition: transform .15s; }
 .gift::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.05rem; margin-left: -.525rem; background: linear-gradient(90deg, #0000002e, transparent 30% 70%, #0000002e), var(--ribbon); }
 .gift::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 1.05rem; margin-top: -.525rem; background: linear-gradient(#0000002e, transparent 30% 70%, #0000002e), var(--ribbon); }
-.gift b { position: relative; z-index: 2; font: 400 2.05rem/1 var(--f-display); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); background: var(--cream); padding: .28em .5em .2em; border-radius: .35rem; box-shadow: 0 .15rem .4rem #00000059; }
+.gift b { position: relative; z-index: 2; font: 400 min(2.05rem, 25vw / var(--cols))/1 var(--f-display); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); background: var(--cream); padding: .28em .5em .2em; border-radius: .35rem; box-shadow: 0 .15rem .4rem #00000059; }
 .gift:not(:disabled):hover { transform: translateY(-.25rem) rotate(-1deg); }
 .gift.unwrap { animation: unwrap .55s forwards; z-index: 5; }
 .gift.unwrap::before { animation: fly-y .45s forwards; } .gift.unwrap::after { animation: fly-x .45s forwards; }
@@ -112,7 +125,7 @@ input[type=text], select { width: 100%; padding: .7rem .9rem; border-radius: .6r
 .gift.open { background: #0000002e; box-shadow: inset 0 0 0 2px #ffffff14; }
 .gift.open::before, .gift.open::after, .gift.wait::before, .gift.wait::after { content: none; }
 .gift.open b { background: none; box-shadow: none; color: var(--cream-dim); font: 700 1.05rem/1.2 var(--f-body); }
-.gift.open.t1 b { color: var(--t1); } .gift.open.t2 b { color: var(--t2); }
+.gift.open.t1 b { color: var(--t1); } .gift.open.t2 b { color: var(--t2); } .gift.open.p b { color: var(--me); }
 .gift.wait { background: linear-gradient(100deg, #0000 30%, #ffffff2b 50%, #0000 70%) 0 0 / 300% 100%, color-mix(in srgb, var(--paper) 45%, transparent); animation: shimmer 1.6s linear infinite; box-shadow: inset 0 0 0 2px #ffffff1f; }
 .gift.wait b { background: none; box-shadow: none; color: var(--cream-dim); font-size: 1.4rem; }
 .gift.fresh { animation: land .6s backwards; animation-delay: var(--d); }
@@ -168,14 +181,20 @@ input[type=text], select { width: 100%; padding: .7rem .9rem; border-radius: .6r
 .final { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; gap: 1.6rem; }
 .final h1 { font-size: clamp(3rem, 9vw, 8.5rem); animation: pop .7s; }
 .final .totals { display: flex; gap: 3rem; font: 400 3rem/1 var(--f-display); } .final .totals small { display: block; font: 700 1.1rem var(--f-body); margin-top: .4rem; }
+.ranks { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; width: min(40rem, 90vw); }
+.ranks.two { width: min(64rem, 94vw); display: block; columns: 2; column-gap: 1.2rem; } .ranks.two li { break-inside: avoid; margin-bottom: .5rem; }
+.ranks li { display: flex; align-items: center; gap: 1rem; padding: .5rem 1.1rem; border-radius: .8rem; background: #00000047; border-left: .5rem solid var(--me); text-align: left; font-size: 1.4rem; font-weight: 700; }
+.ranks i { font: 400 1.5rem/1 var(--f-display); color: var(--cream-dim); } .ranks span { flex: 1; min-width: 0; } .ranks b { font: 400 2rem/1 var(--f-display); color: var(--me); }
+.ranks small { display: block; font-size: .95rem; font-weight: 400; color: var(--cream-dim); }
 .credits { font-size: .8rem; color: var(--cream-dim); }
 
 @media (max-width: 760px) {
   .wall { grid-auto-flow: row; grid-template-columns: repeat(var(--rows), minmax(0, 1fr)); grid-template-rows: none; gap: .45rem; }
-  .cat { grid-column: 1 / -1; flex-direction: row; justify-content: start; gap: .5rem; padding-top: .6rem; }
-  .gift { height: 3.6rem; } .gift b { font-size: 1.35rem; } .gift::before, .gift::after { --w: .7rem; } .gift::before { width: .7rem; margin-left: -.35rem; } .gift::after { height: .7rem; margin-top: -.35rem; }
+  .cat { grid-column: 1 / -1; font-size: 1.02rem; flex-direction: row; justify-content: start; gap: .5rem; padding-top: .6rem; }
+  .gift { height: 3.6rem; } .gift b { font-size: min(1.35rem, 23vw / var(--rows)); } .gift::before, .gift::after { --w: .7rem; } .gift::before { width: .7rem; margin-left: -.35rem; } .gift::after { height: .7rem; margin-top: -.35rem; }
   .bar { grid-template-columns: 1fr 1fr; } .whose { grid-row: 2; grid-column: 1 / -1; font-size: 1.35rem; }
   .team { padding: .4rem .6rem; gap: .6rem; } .team .score { font-size: 1.8rem; } .team .name { font-size: .95rem; }
+  .folk { padding: .2rem .6rem; gap: .4rem; font-size: .95rem; } .folk b { font-size: 1.2rem; } .ranks.two { columns: 1; } .mode { font-size: 1.25rem; padding: .5rem .9rem; } .bar.solo .whose { grid-row: auto; }
   .stage { padding: 1rem; } .answer { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .photo { min-height: 0; height: 38vh; } .ask.withclue { grid-template-columns: minmax(0, 1fr); }
   .choices { grid-template-columns: 1fr; } .choice { font-size: 1.1rem; } .said .fact { font-size: 1.15rem; } .final .totals { gap: 1.5rem; font-size: 2.2rem; }
 }
@@ -218,7 +237,7 @@ body::before { background:
 .topic { font-size: 1.25rem; font-weight: 700; color: var(--gold); display: flex; align-items: center; gap: .7rem; min-height: 4.2rem; }
 h1.big { font: 400 clamp(2.2rem, 4.6vw, 5rem)/1.08 var(--f-display); text-wrap: balance; }
 h1.big.long { font-size: clamp(1.9rem, 3.7vw, 3.9rem); }
-h1.t1 { color: var(--t1); } h1.t2 { color: var(--t2); }
+h1.t1 { color: var(--t1); } h1.t2 { color: var(--t2); } h1.p { color: var(--me); }
 .say { font-size: 1.35rem; max-width: 46ch; }
 .type { display: flex; gap: .7rem; }
 .type input { flex: 1; min-width: 0; font-size: 1.9rem; padding: .7rem 1.1rem; border-color: var(--edge); }
@@ -240,17 +259,20 @@ h1.t1 { color: var(--t1); } h1.t2 { color: var(--t2); }
 .shelf { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; align-items: baseline; padding: .5rem 0; border-top: 1px solid #ffffff24; }
 .shelf > b { font: 400 1.9rem/1 var(--f-display); } .shelf > b small { display: block; font: 700 .85rem/1.2 var(--f-body); color: var(--cream-dim); }
 .shelf ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .15rem 1.1rem; font-size: 1.08rem; line-height: 1.35; }
-.shelf li.t1 { color: var(--t1); font-weight: 700; } .shelf li.t2 { color: var(--t2); font-weight: 700; }
+.shelf li.t1 { color: var(--t1); font-weight: 700; } .shelf li.t2 { color: var(--t2); font-weight: 700; } .shelf li.p { color: var(--me); font-weight: 700; }
 .list.many { gap: .35rem; padding-top: 0; } .list.many h2 { font-size: 1.6rem; } .list.many .shelf { padding: .25rem 0; } .list.many .shelf ul { font-size: .88rem; line-height: 1.28; gap: 0 .9rem; } .list.many .shelf > b { font-size: 1.5rem; } .list.many .shelf.top li { font-size: 1.5rem; }
 .shelf.top { background: linear-gradient(90deg, #ffd87333, transparent); border-top-color: var(--gold); } .shelf.top b, .shelf.top li { color: var(--gold); } .shelf.top li { font: 400 1.9rem/1.1 var(--f-display); }
 
 .final h1 { font-size: clamp(3rem, 6.4vw, 7rem); }
 .final.side { place-content: center start; justify-items: start; text-align: left; }
 .best { font-size: 1.3rem; }
+.final .ranks { width: 100%; } #app:has(.ranks) .folks { display: none; } /* the table already shows everyone */ .final.side:has(.ranks) { place-content: center stretch; justify-items: stretch; gap: .9rem; }
+.final .ranks.two li { padding: .25rem .9rem; font-size: 1.15rem; } .final .ranks.two b { font-size: 1.6rem; } .final .ranks.two small { font-size: .85rem; }
+.bar.solo ~ .scene .well { max-height: calc(100vh - 11.2rem); }
 
 @media (max-width: 760px) {
   .scene { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; }
-  .well { height: 26vh; max-height: none; } .scene.typing .well, .scene.listing .well { display: none; }
+  .well, .bar.solo ~ .scene .well { height: 26vh; max-height: none; } .scene.typing .well, .scene.listing .well { display: none; }
   .side { align-content: start; } .result { grid-template-columns: minmax(0, 1fr); } .result .got { order: -1; } .result .topic { order: -2; } .result .photo { min-height: 0; height: 26vh; } .result .points { font-size: 3.4rem; }
   .type input { font-size: 1.35rem; } .topic { min-height: 0; } .shelf { grid-template-columns: 5.2rem minmax(0, 1fr); gap: .6rem; }
 }
@@ -362,20 +384,96 @@ class Player {
   }
 }
 
+/** Who is playing: two teams, or a free-for-all. A side is 0 or 1 for a team, and the name for a player. The names are shared by all the games. */
+class Roster {
+  static KEY = "party-players";
+  static MAX = 12;
+  static COLORS = ["#ffb627", "#2fd0c5", "#ff86bd", "#9bd84f", "#b9a2ff", "#ff8f66", "#7cc0ff", "#f5e663", "#f0a8ff", "#7fe3a8", "#ffc9a3", "#c8d3e6"];
+  constructor(game) {
+    const kept = JSON.parse(localStorage.getItem(Roster.KEY) || "{}");
+    this.state = game.state; this.render = () => game.render(); this.keep = () => game.save();
+    this.names = kept.names || []; this.state.solo ??= !!kept.solo && !Object.keys(this.state.play).length;
+    if (this.sides.length < 2) this.state.view = "lobby"; // the names were removed in another game
+  }
+  get solo() { return this.state.solo; }
+  /** Progress of every game. Teams and the free-for-all each have their own. */
+  get plays() { return this.solo ? (this.state.soloPlay ||= {}) : this.state.play; }
+  get sides() { return this.solo ? this.names : [0, 1]; }
+  name(side) { return this.solo ? side : this.state.teams[side]; }
+  color(side) { return this.solo ? Roster.COLORS[this.names.indexOf(side)] || "var(--cream)" : `var(--t${side + 1})`; }
+  /** Class and style for anything that belongs to a side. */
+  mark(side, classes, style) { return { class: `${classes} ${this.solo ? "p" : `t${side + 1}`}`, style: { ...style, "--me": this.color(side) } }; }
+  after(side) { return this.sides[(this.sides.indexOf(side) + 1) % this.sides.length]; }
+  ranked(score) { return [...this.sides].sort((a, b) => score(b) - score(a)); }
+  /** The side with the most points, or null for a tie. */
+  best(score) { const [first, second] = this.ranked(score); return score(first) === score(second) ? null : first; }
+  store() { localStorage.setItem(Roster.KEY, JSON.stringify({ solo: this.solo, names: this.names })); this.keep(); }
+
+  /** Start-page panel: the switch between the two ways to play, then the team names or the player list. */
+  panel(...fields) {
+    const mode = (solo, label) => h("button", { class: "mode", "aria-pressed": String(this.solo === solo), onclick: () => { this.state.solo = solo; this.store(); this.render(); } }, label);
+    return h("section", { class: "panel" }, h("div", { class: "modes", role: "group", "aria-label": "Who plays" }, mode(false, "Two teams"), mode(true, "Free for all")), h("div", { class: "row" }, this.solo ? this.people() : this.teams(), ...fields));
+  }
+  teams() {
+    return this.state.teams.map((name, t) => h("label", { class: `field t${t + 1}` }, h("span", {}, `Team ${t + 1}`), h("input", { type: "text", maxlength: 22, value: name, oninput: (e) => { this.state.teams[t] = e.target.value.trim() || `Team ${t + 1}`; this.keep(); } })));
+  }
+  people() {
+    const chips = h("div", { class: "chips" });
+    const draw = () => chips.replaceChildren(...this.names.map((n) => h("span", this.mark(n, "chip"), n, h("button", { type: "button", "aria-label": `Remove ${n}`, onclick: () => { this.names.splice(this.names.indexOf(n), 1); this.store(); draw(); } }, "✕"))));
+    const add = () => {
+      for (const word of this.input.value.split(",")) {
+        const name = word.trim().replace(/\s+/g, " ").slice(0, 16).trim();
+        if (name && this.names.length < Roster.MAX && !this.names.some((n) => n.toLowerCase() === name.toLowerCase())) this.names.push(name);
+      }
+      this.note.textContent = this.names.length < Roster.MAX ? "" : `That's ${Roster.MAX} players, the most that fit.`;
+      this.input.value = ""; this.store(); draw();
+    };
+    this.note = h("small", { role: "status" });
+    this.input = h("input", { type: "text", placeholder: "Type a name and press Enter", autocomplete: "off", enterkeyhint: "done", onchange: add, onkeydown: (e) => { if (e.key === "Enter") add(); } });
+    draw();
+    return h("div", { class: "people" }, h("label", { class: "field" }, h("span", {}, "Players"), h("div", { class: "add" }, this.input, h("button", { class: "btn quiet", type: "button", onclick: () => this.input.focus() }, "Add"))), chips, this.note);
+  }
+  /** True when the game can start; otherwise says what is missing. */
+  ready() {
+    if (this.sides.length > 1) return true;
+    this.note.textContent = "Add at least two names."; this.input.focus();
+    return false;
+  }
+
+  /** Score bar of a free-for-all: everyone's name and points. */
+  bar(middle, active, score, bumped) {
+    return h("div", { class: "bar solo" }, h("div", { class: "whose" }, middle), h("div", { class: "folks" }, this.names.map((n) => h("span", this.mark(n, "folk" + (n === active ? " on" : "")), n, h("b", { class: n === bumped ? "bump" : null }, String(score(n)))))));
+  }
+  /** Final table of a free-for-all. */
+  ranks(score, extra) {
+    return h("ol", { class: "ranks" + (this.names.length > 6 ? " two" : "") }, this.ranked(score).map((n) => h("li", this.mark(n, ""), h("i", {}, String(1 + this.names.filter((o) => score(o) > score(n)).length)), h("span", {}, n, extra && h("small", {}, extra(n))), h("b", {}, String(score(n))))));
+  }
+}
+
 class Game {
   constructor(setup) {
-    this.setup = setup; this.root = document.getElementById("app"); this.sound = new Sound(); this.petals = new Petals(); this.player = new Player(this.sound);
+    this.setup = setup; this.values = setup.values || VALUES; this.root = document.getElementById("app"); this.sound = new Sound(); this.petals = new Petals(); this.player = new Player(this.sound);
     this.state = Object.assign({ view: "lobby", game: 0, teams: setup.teams || ["Team Naughty", "Team Nice"], seconds: 60, wins: {}, play: {} }, JSON.parse(localStorage.getItem(setup.key) || "{}"));
+    this.roster = new Roster(this);
     if (setup.view) this.state.view = setup.view;
     addEventListener("keydown", (e) => this.keys(e));
     this.render();
   }
   save() { localStorage.setItem(this.setup.key, JSON.stringify(this.state)); }
   get game() { return this.setup.games[this.state.game]; }
-  /** Scores and opened presents of the current game. */
-  get now() { return this.state.play[this.state.game] ||= { scores: [0, 0], turn: 0, used: {}, gold: [0, 1].map((t) => [Math.floor(Math.random() * this.topics(t).length), 1 + Math.floor(Math.random() * 3)]), past: [] }; }
+  /** Who won each game. */
+  get wins() { return this.roster.solo ? (this.state.soloWins ||= {}) : this.state.wins; }
+  /** Scores and opened presents of the current game. turn is the side that picks. */
+  get now() {
+    const { solo, sides } = this.roster, now = this.roster.plays[this.state.game] ||= { scores: solo ? {} : [0, 0], turn: sides[0], used: {}, gold: [0, 1].map((t) => [Math.floor(Math.random() * this.topics(t).length), 1 + Math.floor(Math.random() * 3)]), past: [] };
+    if (!sides.includes(now.turn)) now.turn = sides[0]; // that player has left
+    return now;
+  }
+  score(side) { return this.now.scores[side] || 0; }
+  /** The board on the wall: a team's own, or in a free-for-all the first one until it is empty. */
+  get wall() { const now = this.now, board = this.roster.solo ? now.wall || 0 : now.turn; return this.left(board) ? board : 1 - board; }
   topics(team) { return this.game.boards[team]; }
-  left(team) { return this.topics(team).filter((t) => t.status !== "failed").reduce((n, t) => n + VALUES.filter((_, r) => !this.now.used[`${team}:${t.id}:${r}`]).length, 0); }
+  left(team) { return this.topics(team).filter((t) => t.status !== "failed").reduce((n, t) => n + this.values.filter((_, r) => !this.now.used[`${team}:${t.id}:${r}`]).length, 0); }
   isGold(team, c, r) { const [gc, gr] = this.now.gold[team]; return gc === c && gr === r; }
   go(view) { this.state.view = view; this.save(); this.render(); scrollTo(0, 0); }
 
@@ -391,57 +489,57 @@ class Game {
   }
 
   /* ---- lobby ---- */
-  teamFields() {
-    return this.state.teams.map((name, t) => h("label", { class: `field t${t + 1}` }, h("span", {}, `Team ${t + 1}`), h("input", { type: "text", maxlength: 22, value: name, oninput: (e) => { this.state.teams[t] = e.target.value.trim() || `Team ${t + 1}`; this.save(); } })));
-  }
   timerField() {
     return h("label", { class: "field" }, h("span", {}, "Time to answer"), h("select", { onchange: (e) => { this.state.seconds = +e.target.value; this.save(); } },
       [[30, "30 seconds"], [60, "60 seconds"], [90, "90 seconds"], [0, "No timer"]].map(([v, t]) => h("option", { value: v, selected: v === this.state.seconds }, t))));
   }
   lobby() {
-    const started = Object.keys(this.now.used).length > 0;
+    const started = Object.keys(this.now.used).length > 0, { solo } = this.roster;
+    const standing = (p) => solo ? `${this.roster.best((n) => p.scores[n] || 0) || "nobody"} leads` : p.scores.join(" to ");
     return [h("main", { class: "lobby" }, h("div", {}, h("h1", {}, this.setup.title), h("p", { class: "sub" }, this.setup.sub)),
-      h("section", { class: "panel" }, h("h2", {}, "Teams"), h("div", { class: "row" }, this.teamFields(), this.timerField())),
+      this.roster.panel(this.timerField()),
       h("section", { class: "panel" }, h("h2", {}, "Pick a game"), h("div", { class: "games" }, this.setup.games.map((g, i) => {
-        const p = this.state.play[i], n = p ? Object.keys(p.used).length : 0;
-        return h("button", { class: "pick", "aria-pressed": String(i === this.state.game), onclick: () => { this.state.game = i; this.save(); this.render(); } }, h("b", {}, g.name), h("small", {}, n ? `${n} of ${g.boards.flat().length * 4} opened, ${p.scores.join(" to ")}` : g.note));
+        const p = this.roster.plays[i], n = p ? Object.keys(p.used).length : 0;
+        return h("button", { class: "pick", "aria-pressed": String(i === this.state.game), onclick: () => { this.state.game = i; this.save(); this.render(); } }, h("b", {}, g.name), h("small", {}, n ? `${n} of ${g.boards.flat().length * this.values.length} opened, ${standing(p)}` : g.note));
       }))),
-      h("div", { class: "row" }, h("button", { class: "btn big t1", onclick: () => { this.sound.play("open"); this.go("board"); } }, started ? "Keep playing" : "Start"),
+      h("div", { class: "row" }, h("button", { class: "btn big t1", onclick: () => { if (this.roster.ready()) { this.sound.play("open"); this.go("board"); } } }, started ? "Keep playing" : "Start"),
         started && h("button", { class: "btn quiet", onclick: () => this.restart() }, "Start this game over"),
-        this.setup.games.length > 1 && Object.values(this.state.play).some((p) => Object.keys(p.used).length) && h("button", { class: "btn quiet", onclick: () => this.resetAll() }, "Reset all progress"), ...(this.setup.links || []).map(([t, u]) => h("a", { href: u }, t))),
-      h("section", { class: "panel" }, h("h2", {}, "How to play"), h("p", {}, "Each team has its own board. On your turn, pick a present and answer out loud. Before the host shows the answer, the other team locks in a guess: if you're wrong and they're right, they steal half. One present on each board is golden and worth double.")))];
+        this.setup.games.length > 1 && Object.values(this.roster.plays).some((p) => Object.keys(p.used).length) && h("button", { class: "btn quiet", onclick: () => this.resetAll() }, "Reset all progress"), ...(this.setup.links || []).map(([t, u]) => h("a", { href: u }, t))),
+      h("section", { class: "panel" }, h("h2", {}, "How to play"), h("p", {}, solo ? "Everyone plays for themselves on one board. Take turns picking a present. Then anyone can shout out the answer, and the host taps the name of whoever got it right first. When the board is empty, a second one comes up. One present on each board is golden and worth double." : "Each team has its own board. On your turn, pick a present and answer out loud. Before the host shows the answer, the other team locks in a guess: if you're wrong and they're right, they steal half. One present on each board is golden and worth double.")))];
   }
-  restart() { if (confirm("Clear the scores and wrap every present again?")) { delete this.state.play[this.state.game]; this.go("board"); } }
+  restart() { if (this.roster.ready() && confirm("Clear the scores and wrap every present again?")) { delete this.roster.plays[this.state.game]; this.go("board"); } }
 
-  resetAll() { if (confirm("Clear the scores of every game?")) { this.state.play = {}; this.state.wins = {}; this.state.game = 0; this.go("lobby"); } }
+  resetAll() { if (confirm("Clear the scores of every game?")) { Object.assign(this.state, { play: {}, wins: {}, soloPlay: {}, soloWins: {}, game: 0 }); this.go("lobby"); } }
 
   /* ---- board ---- */
   bar(middle) {
-    const { scores, turn } = this.now;
+    const { scores, turn } = this.now, { bumped } = this;
+    if (this.roster.solo) { this.bumped = null; return this.roster.bar(middle, this.state.view === "board" ? turn : null, (n) => this.score(n), bumped); }
     const team = (t) => h("div", { class: `team t${t + 1}${turn === t ? " on" : ""}` }, h("span", { class: "score" + (this.bumped === t ? " bump" : "") }, String(scores[t])), h("div", { style: { "min-width": 0 } }, h("div", { class: "name" }, this.state.teams[t]), h("small", {}, `${this.left(t)} presents left`)));
     const bar = h("div", { class: "bar" }, team(0), h("div", { class: "whose" }, middle), team(1));
     this.bumped = null;
     return bar;
   }
   board() {
-    const now = this.now;
-    if (!this.left(now.turn) && this.left(1 - now.turn)) now.turn = 1 - now.turn;
+    const now = this.now, { roster } = this;
     if (!this.left(0) && !this.left(1)) { this.state.view = "final"; return this.final(true); }
-    const team = now.turn, topics = this.topics(team), wall = h("main", { class: "wall", style: { "--cols": topics.length, "--rows": VALUES.length } });
+    const team = this.wall, topics = this.topics(team), wall = h("main", { class: "wall", style: { "--cols": topics.length, "--rows": this.values.length } });
+    if (!roster.solo) now.turn = team;
     topics.forEach((t, c) => {
-      const [paper, ribbon] = t.paper ? [t.paper, t.ribbon] : PAPERS[c % PAPERS.length], ready = t.items?.length === VALUES.length, style = { "--paper": paper, "--ribbon": ribbon };
+      const [paper, ribbon] = t.paper ? [t.paper, t.ribbon] : PAPERS[c % PAPERS.length], ready = t.items?.length === this.values.length, style = { "--paper": paper, "--ribbon": ribbon };
       wall.append(h("h2", { class: "cat", style: { "font-family": "var(--f-body)" } }, h("i", { "aria-hidden": "true" }, t.emoji || "🎁"), t.title, !ready && h("small", {}, t.note || "On its way"), t.status === "failed" && this.setup.retry && h("button", { class: "btn quiet", onclick: () => this.setup.retry(t) }, "Try again")));
-      VALUES.forEach((v, r) => {
+      this.values.forEach((v, r) => {
         const used = now.used[`${team}:${t.id}:${r}`], fresh = ready && !this.seen?.has(t.id + team);
-        wall.append(used ? h("button", { class: `gift open ${used.team == null ? "" : `t${used.team + 1}`}`, disabled: true, style }, h("b", {}, used.team == null ? "–" : `+${used.points}`))
+        wall.append(used ? h("button", { disabled: true, ...(used.team == null ? { class: "gift open", style } : roster.mark(used.team, "gift open", style)) }, h("b", {}, used.team == null ? "–" : `+${used.points}`))
           : ready ? h("button", { class: "gift" + (fresh ? " fresh" : ""), style: { ...style, "--d": `${c * 0.05 + r * 0.07}s` }, "aria-label": `${t.title} for ${v}`, onclick: (e) => this.open(e.currentTarget, team, c, r) }, h("b", {}, String(v)))
           : h("div", { class: "gift wait", style }, h("b", {}, t.status === "failed" ? "✕" : "…")));
       });
     });
     (this.seen ||= new Set()); topics.forEach((t) => t.items?.length && this.seen.add(t.id + team));
-    return [this.bar(`${this.state.teams[team]}, pick a present`), wall, h("div", { class: "tools" },
+    return [this.bar(`${roster.name(now.turn)}, pick a present`), wall, h("div", { class: "tools" },
       h("button", { class: "btn quiet", disabled: !now.past.length, onclick: () => this.undo() }, "Undo last score", h("kbd", {}, "U")),
-      h("button", { class: "btn quiet", onclick: () => { now.turn = 1 - now.turn; this.go("board"); } }, "Switch team"),
+      h("button", { class: "btn quiet", onclick: () => { now.turn = roster.after(now.turn); this.go("board"); } }, roster.solo ? `Skip to ${roster.after(now.turn)}` : "Switch team"),
+      roster.solo && this.left(1 - team) > 0 && h("button", { class: "btn quiet", onclick: () => { now.wall = 1 - team; this.go("board"); } }, "Other board"),
       h("button", { class: "btn quiet", onclick: () => { this.sound.toggle(); this.render(); } }, this.sound.muted ? "Turn sound on" : "Mute", h("kbd", {}, "M")),
       h("button", { class: "btn quiet", onclick: () => this.full() }, "Full screen", h("kbd", {}, "F")),
       ...(this.setup.tools ? this.setup.tools(this, h) : []),
@@ -464,7 +562,7 @@ class Game {
   /* ---- question ---- */
   get current() {
     const o = this.now.open, topics = this.topics(o.team), c = topics.findIndex((t) => t.id === o.id), topic = topics[c];
-    return { ...o, topic, item: topic.items[o.r], value: VALUES[o.r] * (o.gold ? 2 : 1), look: topic.paper ? [topic.paper, topic.ribbon] : PAPERS[c % PAPERS.length] };
+    return { ...o, topic, item: topic.items[o.r], value: this.values[o.r] * (o.gold ? 2 : 1), look: topic.paper ? [topic.paper, topic.ribbon] : PAPERS[c % PAPERS.length] };
   }
   stage(cur, ...children) { return h("main", { class: "stage", style: { "--paper": cur.look[0], "--ribbon": cur.look[1] } }, ...children); }
   head(cur, extra) { return h("header", {}, h("span", { class: "worth" + (cur.gold ? " gold" : "") }, String(cur.value)), h("span", {}, `${cur.topic.emoji || ""} ${cur.topic.title}`), extra); }
@@ -479,7 +577,7 @@ class Game {
   }
   choices(item) { let n = 0; for (const ch of item.q) n = (n * 31 + ch.charCodeAt(0)) >>> 0; const all = [item.a, ...item.w]; for (let i = 3; i > 0; i--) { n = (n * 1103515245 + 12345) >>> 0; const j = (n >>> 8) % (i + 1); [all[i], all[j]] = [all[j], all[i]]; } return all; }
   question() {
-    const cur = this.current, { item } = cur, seconds = this.state.seconds, me = this.state.teams[cur.team], other = this.state.teams[1 - cur.team];
+    const cur = this.current, { item } = cur, seconds = this.state.seconds, { solo } = this.roster, me = this.state.teams[cur.team], other = this.state.teams[1 - cur.team];
     const clock = seconds ? h("div", { class: "clock", style: { "--left": 1 } }, String(seconds)) : null;
     if (item.clue === "audio") { if (this.player.song !== item.song) this.player.load(item.song); this.player.play(); }
     if (seconds) {
@@ -493,9 +591,9 @@ class Game {
     const value = cur.choices ? cur.value / 2 : cur.value;
     const words = [h("p", { class: "q" + (item.q.length > 75 ? " long" : "") }, item.q), item.clue === "audio" && this.songRow(item.song, true),
       cur.choices && h("div", { class: "choices" }, this.choices(item).map((c, i) => h("div", { class: "choice" }, h("span", {}, "ABCD"[i]), c)))];
-    return [this.bar(`${me} for ${value}`), this.stage(cur, this.head(cur, clock),
+    return [this.bar(solo ? `Anyone, for ${value}` : `${me} for ${value}`), this.stage(cur, this.head(cur, clock),
       item.clue === "image" ? h("div", { class: "ask withclue" }, this.photo(item.img, true), h("div", { style: { display: "grid", gap: "1.6rem", "justify-items": "center" } }, words)) : h("div", { class: "ask" }, words),
-      h("p", { class: "rule" }, `${me} answers out loud. ${other}, lock in a guess for the steal.`),
+      h("p", { class: "rule" }, solo ? "Shout it out. The first right answer gets the points." : `${me} answers out loud. ${other}, lock in a guess for the steal.`),
       h("div", { class: "actions" }, !cur.choices && h("button", { class: "btn quiet big", onclick: () => this.showChoices() }, "Show 4 choices", h("kbd", {}, "C"), h("small", {}, "for half the points")),
         h("button", { class: "btn big", onclick: () => this.reveal() }, "Show the answer", h("kbd", {}, "Space"))))];
   }
@@ -504,32 +602,32 @@ class Game {
 
   /* ---- answer ---- */
   answer() {
-    const cur = this.current, { item, team } = cur, full = cur.choices ? cur.value / 2 : cur.value, half = cur.value / 2, other = 1 - team, art = item.img || (item.song?.art && { src: item.song.art, credit: "iTunes", page: "https://music.apple.com" });
-    return [this.bar("And the answer is…"), this.stage(cur, this.head(cur), h("div", { class: "answer" }, this.photo(art) || h("div", { class: "photo" }, h("div", { class: "noshow" }, cur.topic.emoji || "🎁")),
+    const cur = this.current, { item, team } = cur, full = cur.choices ? cur.value / 2 : cur.value, half = cur.value / 2, other = 1 - team, { roster } = this, art = item.img || (item.song?.art && { src: item.song.art, credit: "iTunes", page: "https://music.apple.com" });
+    this.awards = roster.solo ? roster.sides.map((n) => [n, full, n]) : [[team, full, `${roster.name(team)} got it, +${full}`], [other, half, `${roster.name(other)} steals, +${half}`]];
+    return [this.bar(roster.solo ? `Who got it? +${full}` : "And the answer is…"), this.stage(cur, this.head(cur), h("div", { class: "answer" }, this.photo(art) || h("div", { class: "photo" }, h("div", { class: "noshow" }, cur.topic.emoji || "🎁")),
       h("div", { class: "said" }, h("p", { class: "was" }, item.q), h("p", { class: "a" + (item.a.length > 22 ? " long" : "") }, item.a), h("p", { class: "fact" }, item.f), item.song && this.songRow(item.song))),
       h("div", { class: "actions" },
-        h("button", { class: `btn big t${team + 1}`, onclick: () => this.award(team, full) }, `${this.state.teams[team]} got it, +${full}`, h("kbd", {}, "1")),
-        h("button", { class: `btn big t${other + 1}`, onclick: () => this.award(other, half) }, `${this.state.teams[other]} steals, +${half}`, h("kbd", {}, "2")),
-        h("button", { class: "btn quiet big", onclick: () => this.award(null, 0) }, "Nobody", h("kbd", {}, "0"))))];
+        this.awards.map(([side, points, label], i) => h("button", { ...roster.mark(side, this.awards.length > 5 ? "btn" : "btn big"), onclick: () => this.award(side, points) }, label, i < 9 && h("kbd", {}, String(i + 1)))),
+        h("button", { class: `btn quiet${this.awards.length > 5 ? "" : " big"}`, onclick: () => this.award(null, 0) }, "Nobody", h("kbd", {}, "0"))))];
   }
   award(winner, points) {
     const now = this.now, { team, id, r } = now.open;
-    now.past.push({ scores: [...now.scores], turn: now.turn, key: `${team}:${id}:${r}` });
-    if (winner != null) { now.scores[winner] += points; this.bumped = winner; this.sound.play("right"); this.petals.burst(190); } else this.sound.play("none");
-    now.used[`${team}:${id}:${r}`] = { team: winner, points }; now.open = null; now.turn = 1 - team;
+    now.past.push({ scores: structuredClone(now.scores), turn: now.turn, key: `${team}:${id}:${r}` });
+    if (winner != null) { now.scores[winner] = this.score(winner) + points; this.bumped = winner; this.sound.play("right"); this.petals.burst(190); } else this.sound.play("none");
+    now.used[`${team}:${id}:${r}`] = { team: winner, points }; now.open = null; now.turn = this.roster.after(now.turn);
     this.party = winner != null; this.go("board"); setTimeout(() => { this.party = false; document.querySelector(".lights")?.classList.remove("party"); }, 1800);
   }
   undo() { const last = this.now.past.pop(); if (!last) return; delete this.now.used[last.key]; this.now.scores = last.scores; this.now.turn = last.turn; this.go("board"); }
 
   /* ---- end ---- */
   final() {
-    const { scores } = this.now, best = scores[0] === scores[1] ? null : +(scores[1] > scores[0]);
+    const { roster } = this, score = (side) => this.score(side), best = roster.best(score);
     if (!this.now.done) { this.now.done = true; this.save(); this.sound.play("win"); for (let i = 0; i < 5; i++) setTimeout(() => this.petals.burst(170), i * 700); }
-    this.state.wins[this.state.game] = best; this.save();
-    const next = this.setup.games.findIndex((g, i) => i !== this.state.game && !this.state.play[i]?.done), tally = [0, 1].map((t) => Object.values(this.state.wins).filter((w) => w === t).length);
-    return [h("main", { class: "final" }, h("h1", { style: { color: best == null ? "var(--gold)" : `var(--t${best + 1})` } }, best == null ? "It's a tie!" : `${this.state.teams[best]} wins!`),
-      h("div", { class: "totals" }, [0, 1].map((t) => h("div", { style: { color: `var(--t${t + 1})` } }, String(scores[t]), h("small", {}, this.state.teams[t])))),
-      this.setup.games.length > 1 && h("p", {}, `Games won: ${tally[0]} to ${tally[1]}`),
+    this.wins[this.state.game] = best; this.save();
+    const next = this.setup.games.findIndex((g, i) => i !== this.state.game && !this.roster.plays[i]?.done), won = (side) => Object.values(this.wins).filter((w) => w === side).length, winners = roster.sides.filter(won);
+    return [h("main", { class: "final" }, h("h1", { style: { color: best == null ? "var(--gold)" : roster.color(best) } }, best == null ? "It's a tie!" : `${roster.name(best)} wins!`),
+      roster.solo ? roster.ranks(score) : h("div", { class: "totals" }, [0, 1].map((t) => h("div", { style: { color: `var(--t${t + 1})` } }, String(score(t)), h("small", {}, roster.name(t))))),
+      this.setup.games.length > 1 && (roster.solo ? winners.length > 0 && h("p", {}, `Games won: ${winners.map((n) => `${n} ${won(n)}`).join(", ")}`) : h("p", {}, `Games won: ${won(0)} to ${won(1)}`)),
       h("div", { class: "actions" }, next >= 0 && h("button", { class: "btn big", onclick: () => { this.state.game = next; this.go("board"); } }, `Play ${this.setup.games[next].name}`),
         (this.left(0) + this.left(1)) > 0 && h("button", { class: "btn quiet big", onclick: () => { this.now.done = false; this.go("board"); } }, "Back to the board"),
         h("button", { class: "btn quiet big", onclick: () => this.go("lobby") }, "Back to start")))];
@@ -540,18 +638,18 @@ class Game {
     const k = e.key.toLowerCase(), view = this.state.view, cur = this.now.open;
     const act = k === "m" ? () => { this.sound.toggle(); if (this.sound.muted) this.player.audio.pause(); if (view === "board") this.render(); } : k === "f" ? () => this.full()
       : view === "question" && cur ? { " ": () => this.reveal(), enter: () => this.reveal(), c: () => cur.choices || this.showChoices(), escape: () => { this.now.open = null; this.go("board"); } }[k]
-      : view === "answer" && cur ? { 1: () => { const c = this.current; this.award(c.team, c.choices ? c.value / 2 : c.value); }, 2: () => { const c = this.current; this.award(1 - c.team, c.value / 2); }, 0: () => this.award(null, 0) }[k]
+      : view === "answer" && cur ? (k === "0" ? () => this.award(null, 0) : this.awards[k - 1] && (() => this.award(...this.awards[k - 1])))
       : view === "board" && k === "u" ? () => this.undo() : null;
     if (act) { e.preventDefault(); act(); }
   }
 }
-window.Unwrapped = { start: (setup) => (window.game = new Game(setup)), h, VALUES, Sound, Petals, Player, photo: Game.prototype.photo }; // the helpers are for One in a Crore
+window.Unwrapped = { start: (setup) => (window.game = new Game(setup)), h, VALUES, Sound, Petals, Player, Roster, photo: Game.prototype.photo }; // the helpers are for One in a Crore
 })();
 /* One in a Crore: rarer right answers score more. Needs unwrapped/board.js for the shared helpers.
    OneInACrore.start({key, games: [{name, rounds: [{topic, emoji, prompts: [prompt of team 1, prompt of team 2]}]}]})
    prompt = {ask, person, photo, items: [{n: name, p: points, r: reads, also: [...], img, song}]} */
 (() => {
-const { h, Sound, Petals, Player, photo } = window.Unwrapped;
+const { h, Sound, Petals, Player, Roster, photo } = window.Unwrapped;
 const LEVELS = [[10, "Everyone's answer"], [30, "Good one"], [60, "Rare"], [85, "Very rare"], [100, "One in a crore"]];
 const HOST_POINTS = 60; // for a right answer that is missing from the list
 const CHASE_SECONDS = 20;
@@ -641,14 +739,14 @@ class Well {
     return g;
   }
   static level(points) { return LEVELS.findLastIndex(([p]) => points >= p); }
-  /** Light the lamps of all scored answers; the last one sinks from the top when drop is set. */
-  show(log, drop) {
+  /** Light the lamps of all scored answers, each team on its own half; the last one sinks from the top when drop is set. */
+  show(log, drop, roster) {
     this.lamps.replaceChildren();
     const count = {}, scored = log.filter((e) => e.points > 0);
     scored.forEach((e, i) => {
-      const k = Well.level(e.level), n = (count[k + "-" + e.team] = (count[k + "-" + e.team] ?? -1) + 1), start = this.inset(k + 1) + 12, room = Math.max(26, 230 - start - 12);
-      const fit = Math.floor(room / 25), across = start + (n % fit) * 25, x = e.team ? 460 - across : across, y = 15 + (k + 1) * Well.STEP - Math.floor(n / fit) * 24;
-      const color = `var(--t${e.team + 1})`;
+      const k = Well.level(e.level), right = roster.solo ? scored.slice(0, i).filter((o) => Well.level(o.level) === k).length % 2 : e.team, n = (count[k + "-" + right] = (count[k + "-" + right] ?? -1) + 1), start = this.inset(k + 1) + 12, room = Math.max(26, 230 - start - 12);
+      const fit = Math.floor(room / 25), across = start + (n % fit) * 25, x = right ? 460 - across : across, y = 15 + (k + 1) * Well.STEP - Math.floor(n / fit) * 24;
+      const color = roster.color(e.team);
       const lamp = this.s("g", { class: "lamp", transform: `translate(${x} ${y})` }, this.s("circle", { class: "glow", r: 19, cy: -13, fill: color, opacity: 0.5, style: "filter:blur(7px)" }),
         this.s("path", { d: "M0 -27C7 -17 6 -10 0 -9C-6 -10 -7 -17 0 -27Z", fill: color }), this.s("path", { d: "M0 -20C3 -15 3 -11 0 -10C-3 -11 -3 -15 0 -20Z", fill: "#fffbe8" }), this.s("path", { d: "M-11 -9H11C10 1 -10 1 -11 -9Z", fill: "#3a1c0c", stroke: color, "stroke-width": 1.5 }));
       this.lamps.append(lamp);
@@ -667,19 +765,22 @@ class Game {
   constructor(setup) {
     this.setup = setup; this.root = document.getElementById("app"); this.sound = new Sound(); this.petals = new Petals(); this.player = new Player(this.sound); this.well = new Well();
     this.state = Object.assign({ view: "lobby", game: 0, teams: ["Team Naughty", "Team Nice"], seconds: 45, play: {} }, JSON.parse(localStorage.getItem(setup.key) || "{}"));
+    this.roster = new Roster(this);
     addEventListener("keydown", (e) => this.keys(e));
     this.render();
   }
   save() { localStorage.setItem(this.setup.key, JSON.stringify(this.state)); }
   go(view) { this.state.view = view; this.save(); this.render(); scrollTo(0, 0); }
   get game() { return this.setup.games[this.state.game]; }
-  /** Progress of the current game. turn counts from 0; log holds {turn, team, name, level, points, chase}. */
-  get now() { return this.state.play[this.state.game] ||= { turn: 0, log: [], chase: false }; }
-  get turns() { return this.game.rounds.length * 2; }
-  /** Round, prompt and teams of the current turn. The team that starts changes every round. */
+  /** Progress of the current game. turn counts from 0; log holds {turn, team, name, level, points, chase}; team is a side of the roster. */
+  get now() { return this.roster.plays[this.state.game] ||= { turn: 0, log: [], chase: false }; }
+  get turns() { return this.length(this.game); }
+  /** Turns in a game. In a free-for-all everyone gets the same number, so a few questions can stay unused. */
+  length(game) { const all = game.rounds.length * 2; return this.roster.solo ? all - all % Math.max(1, this.roster.sides.length) : all; }
+  /** Round, prompt and sides of the current turn. The team that starts changes every round; players simply take turns. */
   get current() {
-    const { turn, chase } = this.now, r = Math.floor(turn / 2), owner = (turn + r) % 2, round = this.game.rounds[r];
-    return { r, round, owner, prompt: round.prompts[owner], team: chase ? 1 - owner : owner };
+    const { turn, chase, by } = this.now, { solo, sides } = this.roster, r = Math.floor(turn / 2), half = solo ? turn % 2 : (turn + r) % 2, round = this.game.rounds[r], owner = solo ? sides[turn % sides.length] : half;
+    return { r, round, owner, prompt: round.prompts[half], team: chase ? by ?? 1 - owner : owner };
   }
   score(team) { return this.now.log.reduce((sum, e) => sum + (e.team === team ? e.points : 0), 0); }
   thisTurn() { return this.now.log.filter((e) => e.turn === this.now.turn); }
@@ -690,14 +791,15 @@ class Game {
     const view = this.state.view, side = this[view](), last = this.now.log.at(-1);
     this.root.replaceChildren(...(view === "lobby" ? [] : [this.bar()]), h("div", { class: "scene" + ({ ask: " typing", list: " listing" }[view] || "") }, this.well.svg, side), ...(view === "lobby" ? [] : [this.tools()]));
     this.well.light(view === "result" && last?.points ? Well.level(last.level) : -1);
-    this.well.show(view === "lobby" ? [] : this.now.log, this.dropping); this.dropping = false;
+    this.well.show(view === "lobby" ? [] : this.now.log, this.dropping, this.roster); this.dropping = false;
     if (view !== "result") this.player.stop();
     this.root.querySelector("input[data-focus]")?.focus();
   }
   party(petals) { this.petals.burst(Math.round(petals * Math.min(1, innerWidth / 1100))); }
-  name(team) { return this.state.teams[team]; }
+  name(team) { return this.roster.name(team); }
   bar() {
-    const { log } = this.now, active = this.state.view === "final" ? -1 : this.current.team;
+    const { log } = this.now, over = this.state.view === "final", active = over ? -1 : this.current.team, { bumped } = this;
+    if (this.roster.solo) { this.bumped = null; return this.roster.bar(over ? this.game.name : `Question ${this.now.turn + 1} of ${this.turns}`, active, (n) => this.score(n), bumped); }
     const team = (t) => h("div", { class: `team t${t + 1}${active === t ? " on" : ""}` }, h("span", { class: "score" + (this.bumped === t ? " bump" : "") }, String(this.score(t))),
       h("div", { style: { "min-width": 0 } }, h("div", { class: "name" }, this.name(t)), h("small", {}, ((n) => `${n} ${n === 1 ? "lamp" : "lamps"} lit`)(log.filter((e) => e.team === t && e.points).length))));
     const bar = h("div", { class: "bar" }, team(0), h("div", { class: "whose" }, active < 0 ? this.game.name : `Round ${this.current.r + 1} of ${this.game.rounds.length}`), team(1));
@@ -715,24 +817,23 @@ class Game {
 
   /* ---- start ---- */
   lobby() {
-    const s = this.state, begun = this.now.turn > 0 || this.now.log.length > 0;
-    const team = (t) => h("label", { class: `field t${t + 1}` }, h("span", {}, `Team ${t + 1}`), h("input", { type: "text", maxlength: 22, value: s.teams[t], oninput: (e) => { s.teams[t] = e.target.value.trim() || `Team ${t + 1}`; this.save(); } }));
+    const s = this.state, { solo } = this.roster, begun = this.now.turn > 0 || this.now.log.length > 0;
     return h("main", { class: "side lobby" }, h("div", {}, h("h1", {}, "One in a Crore"), h("p", { class: "sub" }, "Any right answer scores. The rarer it is, the deeper your lamp goes.")),
-      h("div", { class: "row" }, team(0), team(1), h("label", { class: "field" }, h("span", {}, "Time to answer"), h("select", { onchange: (e) => { s.seconds = +e.target.value; this.save(); } },
+      this.roster.panel(h("label", { class: "field" }, h("span", {}, "Time to answer"), h("select", { onchange: (e) => { s.seconds = +e.target.value; this.save(); } },
         [30, 45, 60, 90].map((v) => h("option", { value: v, selected: v === s.seconds }, `${v} seconds`))))),
       h("div", { class: "games" }, this.setup.games.map((g, i) => {
-        const p = s.play[i], done = p ? Math.min(p.turn, g.rounds.length * 2) : 0;
-        return h("button", { class: "pick", "aria-pressed": String(i === s.game), onclick: () => { s.game = i; this.save(); this.render(); } }, h("b", {}, g.name), h("small", {}, done ? `${done} of ${g.rounds.length * 2} turns played` : g.rounds.map((r) => r.emoji).join(" ")));
+        const p = this.roster.plays[i], all = this.length(g), done = p ? Math.min(p.turn, all) : 0;
+        return h("button", { class: "pick", "aria-pressed": String(i === s.game), onclick: () => { s.game = i; this.save(); this.render(); } }, h("b", {}, g.name), h("small", {}, done ? `${done} of ${all} turns played` : g.rounds.map((r) => r.emoji).join(" ")));
       })),
-      h("div", { class: "row" }, h("button", { class: "btn big t1", onclick: () => { this.sound.play("open"); this.go("ready"); } }, begun ? "Keep playing" : "Start"),
-        begun && h("button", { class: "btn quiet", onclick: () => { if (confirm("Clear the scores of this game and start again?")) { delete s.play[s.game]; this.go("ready"); } } }, "Start this game over"),
-        Object.values(s.play).some((p) => p.turn || p.log.length) && h("button", { class: "btn quiet", onclick: () => { if (confirm("Clear the scores of every game?")) { s.play = {}; s.game = 0; this.go("lobby"); } } }, "Reset all progress"), h("a", { href: "https://peasant98.github.io/games/" }, "← All games")),
-      h("section", { class: "panel" }, h("ol", { class: "steps" }, h("li", {}, "The team calls out an answer and the host types it. Wrong ones cost nothing but time."),
-        h("li", {}, "Points run from 10 to 100, mostly by how few people read about the answer on Wikipedia."), h("li", {}, "The other team can then try to go deeper. A rarer answer wins them the difference."))));
+      h("div", { class: "row" }, h("button", { class: "btn big t1", onclick: () => { if (this.roster.ready()) { this.sound.play("open"); this.go("ready"); } } }, begun ? "Keep playing" : "Start"),
+        begun && h("button", { class: "btn quiet", onclick: () => { if (this.roster.ready() && confirm("Clear the scores of this game and start again?")) { delete this.roster.plays[s.game]; this.go("ready"); } } }, "Start this game over"),
+        Object.values(this.roster.plays).some((p) => p.turn || p.log.length) && h("button", { class: "btn quiet", onclick: () => { if (confirm("Clear the scores of every game?")) { Object.assign(s, { play: {}, soloPlay: {}, game: 0 }); this.go("lobby"); } } }, "Reset all progress"), h("a", { href: "https://peasant98.github.io/games/" }, "← All games")),
+      h("section", { class: "panel" }, h("ol", { class: "steps" }, h("li", {}, (solo ? "Players take turns to call out an answer, and the host types it." : "The team calls out an answer and the host types it.") + " Wrong ones cost nothing but time."),
+        h("li", {}, "Points run from 10 to 100, mostly by how few people read about the answer on Wikipedia."), h("li", {}, solo ? "One other player can then try to go deeper. A rarer answer wins them the difference." : "The other team can then try to go deeper. A rarer answer wins them the difference."))));
   }
   ready() {
     const { round, team, prompt } = this.current;
-    return h("main", { class: "side" }, h("p", { class: "topic" }, `${round.emoji} ${round.topic}`), h("h1", { class: `big t${team + 1}` }, `${this.name(team)}, you're up`),
+    return h("main", { class: "side" }, h("p", { class: "topic" }, `${round.emoji} ${round.topic}`), h("h1", this.roster.mark(team, "big"), `${this.name(team)}, you're up`),
       h("p", { class: "say" }, `${prompt.items.length} answers count. The clock starts when you see the question.`),
       h("div", { class: "actions" }, h("button", { class: "btn big", onclick: () => this.begin() }, "Show the question", h("kbd", {}, "Space"))));
   }
@@ -755,7 +856,7 @@ class Game {
       if (!whole) { clearInterval(this.timer); now.late = true; if (running) this.sound.play("up"); if (!(this.input.value.trim() && this.submit())) this.say("Time's up. Type their last answer, or move on."); }
     };
     this.timer = setInterval(tick, 100); setTimeout(tick);
-    return h("main", { class: "side", style: { "--edge": `var(--t${team + 1})` } }, h("p", { class: "topic" }, `${round.emoji} ${round.topic}`, clock),
+    return h("main", { class: "side", style: { "--edge": this.roster.color(team) } }, h("p", { class: "topic" }, `${round.emoji} ${round.topic}`, clock),
       h("h1", { class: "big" + (prompt.ask.length > 60 ? " long" : "") }, prompt.ask),
       now.chase && h("p", { class: "say" }, first?.points ? `${this.name(team)}, beat “${first.name}” (${first.level}). A rarer answer wins the difference.` : `${this.name(team)}, any right answer scores.`),
       h("form", { class: "type", onsubmit: (e) => { e.preventDefault(); this.submit(); } }, this.input, h("button", { class: "btn big go" }, "Go")), this.note,
@@ -790,14 +891,15 @@ class Game {
 
   /* ---- result ---- */
   result() {
-    const { round, owner, prompt } = this.current, entry = this.now.log.at(-1), item = this.item(entry.name), other = 1 - owner, canChase = !entry.chase && entry.level < 100;
-    const number = h("div", { class: "points", style: { color: `var(--t${entry.team + 1})` } }, String(entry.points));
+    const { round, owner, prompt } = this.current, entry = this.now.log.at(-1), item = this.item(entry.name), { roster } = this, others = roster.sides.filter((s) => s !== owner), canChase = !entry.chase && entry.level < 100;
+    const number = h("div", { class: "points", style: { color: roster.color(entry.team) } }, String(entry.points));
     if (this.fresh && entry.points && !calm) { const start = Date.now(), length = 380 * (Well.level(entry.level) + 1); this.counting = setInterval(() => { const f = Math.min(1, (Date.now() - start) / length); number.textContent = String(Math.round(entry.points * f)); if (f === 1) clearInterval(this.counting); }, 40); }
     this.fresh = false;
-    const actions = h("div", { class: "actions" }, canChase && h("button", { class: `btn big t${other + 1}`, onclick: () => { this.now.chase = true; this.begin(); } }, entry.points ? `${this.name(other)} tries to go deeper` : `${this.name(other)} tries`, h("kbd", {}, "1")),
+    const actions = h("div", { class: "actions" }, canChase && roster.solo && h("p", { class: "say" }, entry.points ? "Who tries to go deeper?" : "Who tries?"),
+      canChase && others.map((other, i) => h("button", { ...roster.mark(other, others.length > 4 ? "btn" : "btn big"), "data-chase": true, onclick: () => { Object.assign(this.now, { chase: true, by: other }); this.begin(); } }, roster.solo ? other : entry.points ? `${this.name(other)} tries to go deeper` : `${this.name(other)} tries`, i < 9 && h("kbd", {}, String(i + 1)))),
       h("button", { class: "btn quiet big", onclick: () => this.go("list") }, "See every answer", h("kbd", {}, "Space")),
       entry.points > 0 && h("button", { class: "link", onclick: () => this.wrong() }, "That's not what they said"));
-    if (!entry.points) return h("main", { class: "side" }, h("p", { class: "topic" }, prompt.ask), h("h1", { class: "big" }, "No lamp this time"), h("p", { class: "say" }, `${this.name(other)} can take it: any right answer scores in full.`), actions);
+    if (!entry.points) return h("main", { class: "side" }, h("p", { class: "topic" }, prompt.ask), h("h1", { class: "big" }, "No lamp this time"), h("p", { class: "say" }, `${roster.solo ? "Someone else" : this.name(others[0])} can take it: any right answer scores in full.`), actions);
     const reads = item?.r && !item.fixed ? `Read ${item.r.toLocaleString("en-US")} times on Wikipedia in November and December 2026.` : item ? "" : "Not on the list. The host says it counts.";
     return h("main", { class: "side result" }, h("p", { class: "topic" }, prompt.ask), photo(item?.img || (item?.song && { src: item.song.art, credit: "iTunes", page: "https://music.apple.com" }) || prompt.photo) || h("div", { class: "photo" }, h("div", { class: "noshow" }, round.emoji)),
       h("div", { class: "got" }, h("h1", { class: "big" + (entry.name.length > 20 ? " long" : "") }, entry.name), number, h("p", { class: "tier" }, entry.chase ? `${LEVELS[Well.level(entry.level)][1]}, worth ${entry.level}. ${this.name(entry.team)} wins the difference.` : LEVELS[Well.level(entry.level)][1]),
@@ -809,26 +911,28 @@ class Game {
   list() {
     const { prompt } = this.current, said = Object.fromEntries(this.thisTurn().map((e) => [e.name, e.team])), end = this.now.turn + 1 >= this.turns;
     return h("main", { class: "side list" + (prompt.items.length > 50 ? " many" : "") }, h("h2", {}, prompt.ask), LEVELS.map(([points, label]) => h("div", { class: "shelf" + (points === 100 ? " top" : "") }, h("b", {}, String(points), h("small", {}, label)),
-      h("ul", {}, prompt.items.filter((i) => i.p === points).map((i) => h("li", { class: i.n in said ? `t${said[i.n] + 1}` : null }, i.n))))),
-      h("div", { class: "actions" }, h("button", { class: "btn big", onclick: () => this.next() }, end ? "See who won" : "Next team", h("kbd", {}, "Space"))));
+      h("ul", {}, prompt.items.filter((i) => i.p === points).map((i) => h("li", i.n in said ? this.roster.mark(said[i.n], "") : {}, i.n))))),
+      h("div", { class: "actions" }, h("button", { class: "btn big", onclick: () => this.next() }, end ? "See who won" : this.roster.solo ? "Next player" : "Next team", h("kbd", {}, "Space"))));
   }
   next() { this.now.turn++; this.now.chase = false; this.go("ready"); }
 
   /* ---- end ---- */
   final() {
-    const scores = [this.score(0), this.score(1)], best = scores[0] === scores[1] ? null : +(scores[1] > scores[0]), now = this.now;
+    const { roster } = this, score = (side) => this.score(side), best = roster.best(score), now = this.now;
+    const rarest = (side) => now.log.filter((e) => e.team === side && e.points).sort((a, b) => b.level - a.level)[0];
     if (!now.done) { now.done = true; this.save(); this.sound.play("win"); for (let i = 0; i < 5; i++) setTimeout(() => this.party(170), i * 700); }
-    const next = this.setup.games.findIndex((g, i) => (this.state.play[i]?.turn || 0) < g.rounds.length * 2);
-    return h("main", { class: "side final" }, h("h1", { style: { color: best == null ? "var(--gold)" : `var(--t${best + 1})` } }, best == null ? "It's a tie!" : `${this.name(best)} wins!`),
-      h("div", { class: "totals" }, [0, 1].map((t) => h("div", { style: { color: `var(--t${t + 1})` } }, String(scores[t]), h("small", {}, this.name(t))))),
-      [0, 1].map((t) => { const top = now.log.filter((e) => e.team === t && e.points).sort((a, b) => b.level - a.level)[0]; return top && h("p", { class: "best" }, `${this.name(t)}'s rarest answer: ${top.name} (${top.level})`); }),
+    const next = this.setup.games.findIndex((g, i) => (roster.plays[i]?.turn || 0) < this.length(g));
+    return h("main", { class: "side final" }, h("h1", { style: { color: best == null ? "var(--gold)" : roster.color(best) } }, best == null ? "It's a tie!" : `${this.name(best)} wins!`),
+      roster.solo ? roster.ranks(score, (n) => { const top = rarest(n); return top ? `Rarest: ${top.name} (${top.level})` : "No lamps"; }) : h("div", { class: "totals" }, [0, 1].map((t) => h("div", { style: { color: roster.color(t) } }, String(score(t)), h("small", {}, this.name(t))))),
+      !roster.solo && [0, 1].map((t) => { const top = rarest(t); return top && h("p", { class: "best" }, `${this.name(t)}'s rarest answer: ${top.name} (${top.level})`); }),
       h("div", { class: "actions" }, next >= 0 && h("button", { class: "btn big", onclick: () => { this.state.game = next; this.go("ready"); } }, `Play ${this.setup.games[next].name}`), h("button", { class: "btn quiet big", onclick: () => this.go("lobby") }, "Back to start")));
   }
 
   keys(e) {
     if (e.target.matches("input, select, button, a") || e.metaKey || e.ctrlKey || e.altKey) return;
-    const act = { ready: { " ": () => this.begin(), Enter: () => this.begin() }, list: { " ": () => this.next(), Enter: () => this.next() },
-      result: { " ": () => this.go("list"), Enter: () => this.go("list"), 1: () => this.root.querySelector(".actions .t1, .actions .t2")?.click() } }[this.state.view]?.[e.key];
+    const chase = this.state.view === "result" && /^[1-9]$/.test(e.key) && this.root.querySelectorAll("[data-chase]")[e.key - 1];
+    const act = chase ? () => chase.click() : { ready: { " ": () => this.begin(), Enter: () => this.begin() }, list: { " ": () => this.next(), Enter: () => this.next() },
+      result: { " ": () => this.go("list"), Enter: () => this.go("list") } }[this.state.view]?.[e.key];
     if (act) { e.preventDefault(); act(); }
   }
 }
